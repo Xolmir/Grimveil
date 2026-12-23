@@ -1,0 +1,789 @@
+using Android.Views;
+using G = Android.Graphics;
+using System.Numerics;
+using System.Diagnostics;
+namespace Grimveil;
+
+public class ArenaView : Android.Views.View
+{
+    readonly Dictionary<string,G.Bitmap> art = new();
+    readonly G.Paint ink = new() { AntiAlias=true, TextAlign=G.Paint.Align.Center };
+    readonly G.Paint pixels = new() { FilterBitmap=false };
+    readonly G.RectF box = new();
+    readonly G.ColorFilter ghost = new G.PorterDuffColorFilter(G.Color.ParseColor("#adffeb"),G.PorterDuff.Mode.SrcAtop!);
+    readonly Stopwatch clock = Stopwatch.StartNew();
+    Battle game = new();
+    Vector2 origin;
+    float scale=1, top, left;
+    bool touching;
+    G.Canvas c = null!;
+    const string bone="#ffebc9", jade="#afffe5", blood="#ed6243", dark="#11121d";
+
+    public ArenaView(Android.Content.Context context) : base(context)
+    {
+        foreach(var file in context.Assets!.List("")!.Where(f=>f.EndsWith(".png")))
+        {
+            using var stream=context.Assets.Open(file);
+            art[file[..^4]]=G.BitmapFactory.DecodeStream(stream)!;
+        }
+        audio=new AudioBank(context){Muted=Preferences.Default.Get("muted",false)};
+        SetWillNotDraw(false);
+    }
+
+    void Bar(float x,float y,float w,float h,string color)
+    {
+        ink.Color=G.Color.ParseColor(color);
+        c.DrawRect(x,y,x+w,y+h,ink);
+    }
+    void Text(string s,float y,float size,string color=bone,float x=180)
+    {
+        ink.Color=G.Color.ParseColor(color);
+        ink.TextSize=size;
+        ink.FakeBoldText=true;
+        c.DrawText(s,x,y,ink);
+    }
+    void Sprite(string name,float x,float y,float w,bool spirit=false)
+    {
+        var b=art[name];
+        float h=w*b.Height/b.Width;
+        box.Set(x-w/2,y-h/2,x+w/2,y+h/2);
+        pixels.SetColorFilter(spirit ? ghost : null);
+        c.DrawBitmap(b,null,box,pixels);
+    }
+    protected override void OnDraw(G.Canvas canvas)
+    {
+        c=canvas;
+        c.DrawColor(G.Color.ParseColor(dark));
+        scale=Math.Min(Width/360f,Height/640f);
+        top=(Height-scale*640)/2;
+        left=(Width-scale*360)/2;
+        c.Save();
+        c.Translate(left,top);
+        c.Scale(scale,scale);
+        edge=top/scale;
+        game.Bottom=Math.Min(735,640+edge-43);
+        float dt=Math.Min(.05f,(float)clock.Elapsed.TotalSeconds);
+        clock.Restart();
+        if(death>0)
+        {
+            death=Math.Max(0,death-dt);
+            DeathScene();
+            c.Restore();
+            PostInvalidateOnAnimation();
+            return;
+        }
+        if(game.Phase==Phase.Menu)menuTime+=dt;
+        if(!paused && game.Phase==Phase.Fight)
+        {
+            ashes-=dt;
+            if (transition > 0) transition=Math.Max(0,transition-dt);
+            else
+            {
+                bool active=game.Active;
+                bool playing=game.Phase==Phase.Fight;
+                int room=game.Room;
+                game.Step(dt);
+                if(game.Room!=room){ touching=false; ashes=0; }
+                if(playing && game.Phase==Phase.Defeat)
+                {
+                    death=1.6f;
+                    lostSoul=active;
+                    DeathScene();
+                    c.Restore();
+                    PostInvalidateOnAnimation();
+                    return;
+                }
+                if(!active && game.Active)
+                {
+                    transition=1.15f;
+                    beat=0; links=4;
+                    audio.Stop();
+                    audio.Play("rise");
+                }
+                if(game.Active)
+                {
+                    if((beat-=dt)<=0){ audio.Play("heart"); beat=.56f+game.Remaining*.042f; }
+                    if(game.Remaining<links-1){links--;audio.Play("chain");}
+                    wind=0;
+                }
+                else if(game.Phase==Phase.Fight && game.Returning<=0 && (wind-=dt)<=0)
+                { audio.Play("wind"); wind=4; }
+            }
+        }
+        if(game.Phase==Phase.Choice) OfferScreen();
+        else if(game.Phase!=Phase.Fight) Cover();
+        else DrawBattle();
+        c.Restore();
+        if(!paused && game.Phase==Phase.Fight) PostInvalidateOnAnimation();
+        if(game.Phase==Phase.Menu && !guide)PostInvalidateDelayed(40);
+    }
+    bool paused, facingLeft;
+    float edge;
+    readonly G.Rect[] frames = [new(28,110,604,530),new(637,102,1218,541),
+        new(59,780,508,1156),new(615,700,1226,1196)];
+    void Figure(int id,float x,float y,float width,bool flip,bool flash=false)
+    {
+        var src=frames[id];
+        float h=width*src.Height()/src.Width();
+        ink.Color=G.Color.ParseColor("#80090810");
+        c.DrawOval(x-width*.31f,y+h*.4f,x+width*.31f,y+h*.54f,ink);
+        c.Save();
+        c.Translate(x,y);
+        if(flip)c.Scale(-1,1);
+        float bob=MathF.Sin(game.Time*7+x*.01f);
+        bob*=id==1?4:3;
+        if(flash)c.Rotate(-8);
+        box.Set(-width/2,-h/2+bob,width/2,h/2+bob);
+        pixels.FilterBitmap=true;
+        pixels.SetColorFilter(null);
+        c.DrawBitmap(art["cast"],src,box,pixels);
+        pixels.FilterBitmap=false;
+        c.Restore();
+    }
+    static readonly string[] giftNames=["Bilenmiş Çelik","Atik Bilek","İkinci Kalp","Demir Post","Kum Saati","Kor"];
+    static readonly string[] giftEffects=["Temel hasar 15 → 19","Saldırı aralığı %20 kısalır","Azami can +25, hemen 25 can al","Alınan hasar %25 azalır","Son Direniş 10 → 13 sn","Ruh %35 daha hızlı dolar"];
+    static readonly string[] glyphs=[
+        "00000011/00000111/00001110/01011100/00111000/00110000/01001000/10000000",
+        "00001110/00011100/00111000/01111110/00001100/00011000/00110000/00100000",
+        "00000000/01100110/11111111/11111111/01111110/00111100/00011000/00000000",
+        "00011000/01111110/11011011/11011011/01011010/01111110/00111100/00011000",
+        "11111111/01000010/01100110/00111100/00011000/00111100/01111110/11111111",
+        "00001000/00011000/00111010/01111110/11111111/11100111/01100110/00111100"];
+    void Rune(Gift gift,float x,float y,float size)
+    {
+        string bits=glyphs[(int)gift];
+        for(int j=0;j<8;j++)for(int i=0;i<8;i++)
+            if(bits[j*9+i]=='1')Bar(x+i*size,y+j*size,size,size,(int)gift<2?"#ffc182":(int)gift<4?"#ff897c":jade);
+    }
+    void OfferScreen()
+    {
+        Floor();
+        Bar(0,-edge,360,640+2*edge,"#cb080914");
+        Text(game.Room==1?"I    /    YIKILMIŞ AVLU":"II    /    AY MEZARLIĞI",111,12,jade);
+        Text("Bir güç seç",157,29);
+        for(int i=0;i<3;i++)
+        {
+            var gift=game.Offers[i];
+            float y=202+100*i;
+            Bar(20,y,320,82,"#827362");
+            Bar(21,y+1,318,80,"#15161e");
+            Rune(gift,37,y+27,3.5f);
+            ink.TextAlign=G.Paint.Align.Left;
+            Text(giftNames[(int)gift],y+33,17,bone,84);
+            Text(giftEffects[(int)gift],y+56,12,"#c7c3bf",84);
+            ink.TextAlign=G.Paint.Align.Center;
+        }
+        Text(game.Room==1?"Sırada   ·   Ay Mezarlığı":"Sırada   ·   Taht Odası",547,13,bone);
+    }
+
+    bool guide;
+    float menuTime;
+    readonly G.Typeface? titleFace=G.Typeface.Create("serif",G.TypefaceStyle.Bold);
+    float StartY=>507+edge*.58f;
+    void Heading(string title,float y,float size)
+    {
+        ink.SetTypeface(titleFace);
+        Text(title,y+2,size,"#080912");
+        Text(title,y,size,bone);
+        ink.SetTypeface(null);
+    }
+    void ActionLabel(string label,float y)
+    {
+        Bar(64,y-24,232,48,"#e409101a");
+        Bar(64,y-24,232,1,"#b99b71");
+        Bar(64,y+23,232,1,"#b99b71");
+        Text("◆",y+4,10,jade,65);
+        Text("◆",y+4,10,jade,295);
+        Heading(label,y+6,18);
+    }
+    void MainMenu()
+    {
+        box.Set(0,-edge,360,640+edge);
+        c.DrawBitmap(art["menu"],null,box,null);
+        float y=StartY;
+        for(int i=0;i<25;i++)
+        {
+            float t=(menuTime*.13f+i*.133f)%1;
+            float x=18+i*71%320+4*MathF.Sin(i+t*5);
+            ink.Color=G.Color.Argb((int)(160*MathF.Sin(t*MathF.PI)),183,246,219);
+            c.DrawRect(x,470-t*365,x+1.6f,472-t*365,ink);
+        }
+        float logo=83-edge*.71f;
+        Heading("GRIMVEIL",logo,49);
+        Bar(76,logo+17,86,1,"#907e65");
+        Bar(198,logo+17,86,1,"#907e65");
+        Text("✦",logo+23,17,jade);
+        if(guide)
+        {
+            Bar(15,122,330,411,"#f009101b");
+            Heading("Nasıl oynanır?",161,22);
+            string[] tips=["Sürükleyerek hareket et.","Kılıcın yakındaki düşmana otomatik vurur.",
+                "Halka kapanmadan dışarı çık.","Işın parlayınca yana kaç.",
+                "Düşman varken ruhun dolar.","Hasar almak bunu hızlandırır.",
+                "Ruh hâlinde sıfır canda savaşabilirsin.","Süre dolmadan kırmızı şişeyi topla.",
+                "Savaş bitince parlayan bedene dokun.","Kemerden yürüyerek geç ve güç seç."];
+            for(int i=0;i<tips.Length;i++)
+                Text(tips[i],201+i/2*64+i%2*20,13,i%2==0?jade:bone);
+            ActionLabel("Geri",568);
+            return;
+        }
+        ActionLabel("Yeni Oyun",y);
+        Text("Nasıl oynanır?",y+65,15,bone,123);
+        Text(audio.Muted?"Ses kapalı":"Ses açık",y+65,15,jade,252);
+        Bar(192,y+52,1,15,"#a08b71");
+    }
+    void Cover()
+    {
+        if(game.Phase==Phase.Menu){MainMenu();return;}
+        bool victory=game.Phase==Phase.Victory;
+        int panel=victory?2:1;
+        var image=art["story"];
+        int w=image.Width/3;
+        box.Set(0,-edge-48,360,640+edge);
+        c.DrawBitmap(image,new G.Rect(panel*w+6,0,(panel+1)*w-6,image.Height),box,null);
+        Bar(0,-edge,360,edge+108,"#dc0c1019");
+        Heading(victory?"Ruhun hâlâ burada":"Ruhun dağıldı",54,27);
+        Text($"Oda {game.Room}   ·   Seviye {game.Level}   ·   {(int)game.Time/60:00}:{(int)game.Time%60:00}",85,14,jade);
+        Bar(0,476,360,164+edge,"#dc080d15");
+        ActionLabel("Yeniden Dene",534);
+        Text("Ana Menü",599,16);
+    }
+    void NewRun()
+    {
+        game=new(){Phase=Phase.Fight,Sound=audio.Play,Slain=e=>{fallen=e;ashes=.58f;}};
+        ashes=wind=transition=death=beat=0;
+        row=0;
+        touching=facingLeft=paused=guide=false;
+        clock.Restart();
+        audio.Play("chime");
+        Invalidate();
+    }
+    void ToggleSound()
+    {
+        audio.Muted=!audio.Muted;
+        Preferences.Default.Set("muted",audio.Muted);
+        if(audio.Muted)audio.Stop();else audio.Play("heal");
+        Invalidate();
+    }
+
+    static readonly string[] digits=["75557","26227","71747","71717","55711","74717","74757","71111","75757","75717"];
+    void Hud()
+    {
+        float y=14-edge;
+        Bar(0,-edge,360,43,"#aa080910");
+        c.Save();
+        c.Translate(24,y+7);
+        c.Rotate(45);
+        Bar(-9,-9,18,18,bone);
+        Bar(-7,-7,14,14,dark);
+        for(int i=0;i<4;i++) Bar(-6+i%2*7,-6+i/2*7,5,5,game.Active?jade:(i+1)*25<=game.Resolve?bone:"#665344");
+        c.Restore();
+        Bar(43,y,99,13,bone);
+        Bar(44,y+1,97,11,dark);
+        Bar(45,y+2,95f*game.Health/game.MaxHealth,9,blood);
+        Bar(43,y+15,99,5,"#514255");
+        Bar(44,y+16,game.Active?97f*game.Remaining/game.Duration:.97f*game.Resolve,3,jade);
+        Text(game.Room switch{1=>"I",2=>"II",_=>"III"},y+13,14,bone,272);
+        int sec=(int)game.Time;
+        for(int k=0;k<5;k++)
+        {
+            float x=157+k*11;
+            if(k==2){Bar(x+2,y+3,3,3,bone);Bar(x+2,y+10,3,3,bone);continue;}
+            int n=k switch{0=>sec/600%10,1=>sec/60%10,3=>sec/10%6,_=>sec%10};
+            for(int j=0;j<5;j++)
+                for(int i=0;i<3;i++)
+                    if(((digits[n][j]-48)&(4>>i))!=0)Bar(x+i*2.75f,y+j*3,2.8f,3,bone);
+        }
+        for(int i=0;i<game.Gifts.Count;i++)Rune(game.Gifts[i],221+i*20,y+1,1.6f);
+        Text("Sv "+game.Level,y+13,10,game.LevelFlash>0?jade:bone,301);
+        Bar(285,y+17,32,3,"#665344");
+        Bar(285,y+17,.32f*game.XP,3,"#f7c87a");
+        Bar(327,y,4,15,bone);
+        Bar(335,y,4,15,bone);
+        if(paused){
+            Bar(0,-edge,360,640+2*edge,"#aa090a11");
+            Heading("Duraklatıldı",248,25);
+            ActionLabel("Devam Et",317);
+            Text(audio.Muted?"Ses kapalı":"Ses açık",385,16,jade);
+            Text("Ana Menü",444,16,bone);
+        }
+    }
+
+    float transition;
+    readonly G.Path ray=new();
+    void Burst(float x,float y)
+    {
+        float t=1-transition/1.15f;
+        float opacity=Math.Clamp(Math.Min(t*6,(1-t)*4),0,1);
+        ink.Color=G.Color.Argb((int)(203*opacity),14,3,11);
+        c.DrawRect(0,-edge,360,640+edge,ink);
+        float radius=45+85*t+9*MathF.Sin(t*12);
+        ink.Color=G.Color.Argb((int)(65*opacity),230,66,97);
+        c.DrawCircle(x,y,radius,ink);
+        c.DrawCircle(x,y,radius*.52f,ink);
+    }
+    void Heart(float x,float y)
+    {
+        float t=1-transition/1.15f;
+        float power=Math.Max(0,1-Math.Abs(t-.62f)*3);
+        c.Save();
+        c.Translate(x,y);
+        if(power>0)
+        {
+            for(int i=0;i<12;i++)
+            {
+                c.Rotate(30);
+                ray.Rewind();
+                ray.MoveTo(-5,0);
+                ray.LineTo(0,-power*(i%3==0?145:i%2==0?82:46));
+                ray.LineTo(5,0);
+                ray.Close();
+                ink.Color=G.Color.Argb((int)(power*(i%2==0?255:153)),245,255,252);
+                c.DrawPath(ray,ink);
+            }
+        }
+        float k=Math.Min(1,transition*5)*(1.5f+power);
+        c.Scale(k,k);
+        string col=t<.5f?"#fff7e8":"#ff3445";
+        Bar(-3,-3,2,1,col); Bar(1,-3,2,1,col);
+        Bar(-4,-2,8,3,col); Bar(-3,1,6,1,col);
+        Bar(-2,2,4,1,col); Bar(-1,3,2,1,col);
+        c.Restore();
+    }
+    readonly AudioBank audio;
+    float beat,wind;
+    int links=4, row;
+    readonly G.Rect cell=new();
+    void Knight(int frame,float x,float y,float size,bool flip)
+    {
+        int sx=frame%4*314, sy=frame/4*314;
+        cell.Set(sx,sy,Math.Min(sx+314,1254),Math.Min(sy+314,1254));
+        c.Save();
+        c.Translate(x,y);
+        if(flip)c.Scale(-1,1);
+        box.Set(-size/2,-size/2,size/2,size/2);
+        pixels.FilterBitmap=true;
+        pixels.SetColorFilter(null);
+        c.DrawBitmap(art["walk"],cell,box,pixels);
+        pixels.FilterBitmap=false;
+        c.Restore();
+    }
+    void SoulLight(float x,float y)
+    {
+        float radius=108+5*MathF.Sin(game.Time*6);
+        Bar(0,-edge,360,640+2*edge,"#b9070412");
+        ink.Color=G.Color.ParseColor("#48be405f");
+        c.DrawCircle(x,y,radius,ink);
+        c.DrawCircle(x,y,radius*.53f,ink);
+    }
+    void Tether(Vector2 body,Vector2 spirit)
+    {
+        var delta=spirit-body;
+        float dist=delta.Length();
+        if(dist<2) return;
+        var side=new Vector2(-delta.Y,delta.X)/dist;
+        int count=Math.Max(4,(int)(dist/11));
+        ink.SetStyle(G.Paint.Style.Stroke!);
+        for(int i=0;i<count;i++)
+        {
+            float u=(i+.5f)/count;
+            float wave=MathF.Sin(u*3.14f);
+            var q=body+delta*u+wave*(side*5*MathF.Sin(u*8-game.Time*5)+new Vector2(0,10));
+            bool broken=game.Active && game.Remaining<3 && i%5>=MathF.Ceiling(game.Remaining);
+            c.Save();
+            c.Translate(q.X,q.Y);
+            c.Rotate(57.3f*MathF.Atan2(delta.Y,delta.X)+8*MathF.Sin(game.Time*7+i));
+            ink.StrokeWidth=1;
+            ink.Color=G.Color.Argb((int)(117+70*MathF.Sin(i+game.Time*14)),140,252,242);
+            c.DrawLine(-7,0,7,0,ink);
+            ink.Color=G.Color.ParseColor(broken?"#dd7565":jade);
+            ink.StrokeWidth=1.7f;
+            float h=i%2==0?3:1.7f;
+            box.Set(-6,-h,6,h);
+            c.DrawArc(box,35+i*71,broken?88:i%3==0?245:325,false,ink);
+            if(broken || i%4==0){
+                float fall=(game.Time*20+i*7)%16;
+                c.DrawLine(1,fall,3,fall+2,ink);
+            }
+            c.Restore();
+        }
+        ink.SetStyle(G.Paint.Style.Fill!);
+    }
+    void DrawPlayer()
+    {
+        var g=game;
+        float a=g.Hero.X,b=g.Hero.Y;
+        if(g.Slash>0) facingLeft=g.Strike.X<0;
+        else if(Math.Abs(g.Direction.X)>.1f) facingLeft=g.Direction.X<0;
+        if(transition>0) Burst(a,b);
+        if(g.Active || g.Returning>0)
+        {
+            var body=g.Body;
+            if(g.CanReturn){
+                ink.Color=G.Color.ParseColor("#77a7ffde");
+                c.DrawCircle(body.X,body.Y,37+5*MathF.Sin(g.Time*7),ink);
+                Text("◆",body.Y-35,15,jade,body.X);
+            }
+            Knight(transition>.78f?14:15,body.X,body.Y-10,91,false);
+            float lift=transition>0?Math.Clamp((.78f-transition)/.48f,0,1):1;
+            float above=g.Returning>0?g.Returning/.58f:lift;
+            float proximity=Math.Clamp(1-Vector2.Distance(g.Hero,body)/64,0,1);
+            var spirit=g.Hero-new Vector2(0,above*(42*proximity+5*MathF.Sin(g.Time*5)));
+            Tether(body,spirit);
+            if(above>.01f)Figure(1,spirit.X,spirit.Y,94*above,facingLeft);
+            if(transition>0) Heart(a,b-4);
+        }
+        else
+        {
+            bool moving=g.Direction.LengthSquared()>.01f;
+            if(moving) row=Math.Abs(g.Direction.Y)>Math.Abs(g.Direction.X)?(g.Direction.Y<0?4:8):0;
+            int frame=row+(moving?(int)(g.Time*10)%4:0);
+            if(g.Slash>0)frame=g.Slash>.18f?12:13;
+            float bob=moving?2*MathF.Sin(g.Time*15):2.7f*MathF.Sin(g.Time*3.8f);
+            ink.Color=G.Color.ParseColor("#850a0911");
+            c.DrawOval(a-25,b+26,a+25,b+34,ink);
+            Knight(frame,a,b+bob,85,facingLeft);
+        }
+    }
+
+    float death;
+    bool lostSoul;
+    Enemy? fallen;
+    float ashes;
+    readonly G.Rect[] poses=[
+        new(20,35,298,280), new(333,35,599,280), new(643,35,915,280), new(958,35,1230,280),
+        new(15,316,300,587),new(320,316,609,587),new(611,316,934,587),new(953,316,1236,587),
+        new(5,632,303,900),new(318,632,611,900),new(626,632,931,900),new(945,632,1249,900),
+        new(5,925,309,1220),new(314,925,554,1220),new(555,925,950,1220),new(951,925,1250,1220)];
+    void Reaper(Enemy e,float fade=0)
+    {
+        int pose=e.Windup>0?(e.Windup>e.Warning*.64f?4:5):
+            e.Swing>0?6:e.Recovery>0?7:(int)(game.Time*8)%4;
+        if(fade>0) pose=7;
+        var src=poses[pose+(e.Elite?8:0)];
+        if(e.Caster)
+        {
+            int frame=pose+(e.Necro?8:0);
+            int x0=frame%4*314,y0=frame/4*314;
+            cell.Set(x0,y0,Math.Min(1254,x0+314),Math.Min(1254,y0+314));
+            if(frame==13)cell.Right=580;
+            if(frame==14)cell.Left=578;
+            src=cell;
+        }
+        float k=e.Boss?.36f:e.Elite?.29f:.23f;
+        float w=k*src.Width(), h=k*src.Height();
+        float x=e.Pos.X,y=e.Pos.Y+(e.Elite?36:25);
+        c.Save();
+        c.Translate(x,y);
+        if(e.Caster && (e.Windup>0 || e.Swing>0)?e.Aim.X>=x:x<game.Hero.X)c.Scale(-1,1);
+        if(e.Flash>0)c.Rotate(8);
+        box.Set(-w/2,-h,w/2,0);
+        pixels.FilterBitmap=true;
+        pixels.Alpha=(int)(255*(1-fade));
+        pixels.SetColorFilter(null);
+        if(fade>0)c.ClipRect(-w,-h*(1-fade),w,h);
+        c.DrawBitmap(art[e.Caster?"mages":"foes"],src,box,pixels);
+        pixels.Alpha=255;
+        pixels.FilterBitmap=false;
+        c.Restore();
+        if(fade>0) Fragments(x,y-h*(1-fade),fade,false);
+    }
+    void Fragments(float x,float y,float t,bool soul)
+    {
+        for(int i=0;i<32;i++)
+        {
+            float a=i*2.4f, r=(20+i%7*11)*t;
+            ink.Color=G.Color.Argb((int)(255*(1-t)),soul?167:255,soul?255:166,soul?234:89);
+            float px=x+MathF.Cos(a)*r,py=y+MathF.Sin(a)*r-t*38;
+            c.DrawRect(px,py,px+2+i%3,py+3,ink);
+        }
+    }
+    void DeathScene()
+    {
+        float t=1-death/1.6f;
+        var g=game;
+        var pos=lostSoul?g.Body:g.Hero;
+        box.Set(0,-edge,360,640+edge);
+        Floor();
+        foreach(var e in g.Enemies)Reaper(e);
+        ink.Color=G.Color.Argb((int)(75+155*t),9,6,17);
+        c.DrawRect(0,-edge,360,640+edge,ink);
+        Knight(lostSoul || t>.39f?15:14,pos.X,pos.Y-10,91,false);
+        if(lostSoul)
+        {
+            var q=g.Hero-new Vector2(0,24+40*t);
+            if(t<.22f)Tether(pos,q);
+            float f=Math.Clamp((t-.18f)*1.6f,0,1);
+            pixels.Alpha=(int)(255*(1-f));
+            Figure(1,q.X,q.Y,94,facingLeft);
+            pixels.Alpha=255;
+            Fragments(q.X,q.Y,f,true);
+            Fragments((pos.X+q.X)/2,(pos.Y+q.Y)/2,f,true);
+        }
+        else Fragments(pos.X,pos.Y,t,false);
+    }
+
+    readonly G.Rect[] halls=[new(0,0,627,1254),new(627,0,1254,1254)];
+    readonly G.Rect[] terrain=[new(387,12,1517,265),new(364,300,1535,540),new(365,576,1535,826)];
+    void Floor()
+    {
+        box.Set(0,-edge,360,640+edge);
+        if(game.Room==1)c.DrawBitmap(art["court"],null,box,null);
+        else c.DrawBitmap(art["rooms"],halls[game.Room-2],box,null);
+        foreach(var t in game.Tiles)
+        {
+            int x=t.X,y=t.Y,w=t.W,h=t.H;
+            int index=t.Kind=='B'?0:t.Kind=='P'?1:2;
+            if(index==0)box.Set(x-3,y+12,x+w+3,y+h+32);
+            else box.Set(x-17,y+20,x+w+17,y+h+38);
+            pixels.FilterBitmap=true;
+            pixels.SetColorFilter(null);
+            c.DrawBitmap(art["terrain"],terrain[index],box,pixels);
+            pixels.FilterBitmap=false;
+            if(index==2)for(int i=0;i<6;i++)
+            {
+                float f=(game.Time*17+i*5)%24;
+                Bar(x+(i*19)%w,y+38-f,2,2,"#ffac4a");
+            }
+        }
+        if(game.ExitOpen){
+            float y=158-edge*.42f;
+            ink.Color=G.Color.ParseColor("#4241bfb1");
+            c.DrawOval(151,y-42,209,y+36,ink);
+            Text("▲",y+7+4*MathF.Sin(game.Time*4),19,jade);
+            Text("⌃",y+24+4*MathF.Sin(game.Time*4),18,bone);
+        }
+    }
+
+    void RayLine(Vector2 start,Vector2 end,float width,string color)
+    {
+        ink.Color=G.Color.ParseColor(color);
+        ink.StrokeWidth=width;
+        c.DrawLine(start.X,start.Y,end.X,end.Y,ink);
+        ink.StrokeWidth=1;
+    }
+    void DrawBattle()
+    {
+        var g=game;
+        box.Set(0,-edge,360,640+edge); Floor();
+        
+        if((g.Active && transition<.5f) || g.Returning>0) SoulLight(g.Hero.X,g.Hero.Y);
+        foreach(var e in g.Enemies)
+        {
+            float x=e.Pos.X,y=e.Pos.Y;
+            if(e.Windup>0)
+            {
+                ink.Color=G.Color.ParseColor("#61f34521");
+                if(e.CastingBeam)
+                {
+                    float charge=1-e.Windup/Enemy.ChargeTime;
+                    bool locked=e.Windup<=Enemy.LockedTime;
+                    RayLine(e.BeamStart,e.BeamEnd,2*Enemy.BeamRadius+4,e.Necro?"#504ad098":"#409358ed");
+                    RayLine(e.BeamStart,e.BeamEnd,locked?5:2,locked?bone:e.Necro?"#8dfcba":"#b493d8");
+                }
+                else if(e.Caster)
+                {
+                    ink.Color=G.Color.ParseColor(e.Reviving?"#7398ff98":"#779269ff");
+                    ink.StrokeWidth=2;
+                    c.DrawLine(x,y,e.Aim.X,e.Aim.Y,ink);
+                    c.DrawCircle(e.Aim.X,e.Aim.Y,31,ink);
+                    ink.SetStyle(G.Paint.Style.Stroke!);
+                    ink.Color=G.Color.ParseColor(e.Reviving?jade:"#ead5ff");
+                    c.DrawCircle(e.Aim.X,e.Aim.Y,31*e.Windup/(e.Reviving?1.45f:1.12f),ink);
+                    ink.SetStyle(G.Paint.Style.Fill!);
+                }
+                else if(e.Cross)
+                {
+                    Bar(e.Aim.X-Enemy.Width,Enemy.Top,2*Enemy.Width,Enemy.Bottom-Enemy.Top,"#80e74625");
+                    Bar(0,e.Aim.Y-Enemy.Width,360,2*Enemy.Width,"#80e74625");
+                    float offset=Enemy.Width*e.Windup/e.Warning;
+                    foreach(int sign in new[]{-1,1}){
+                        Bar(e.Aim.X+offset*sign,Enemy.Top,1,Enemy.Bottom-Enemy.Top,bone);
+                        Bar(0,e.Aim.Y+offset*sign,360,1,bone);
+                    }
+                }
+                else
+                {
+                float radius=e.Radius;
+                c.DrawCircle(e.Aim.X,e.Aim.Y,radius,ink);
+                ink.SetStyle(G.Paint.Style.Stroke!);
+                ink.StrokeWidth=2;
+                ink.Color=G.Color.ParseColor("#ff7351");
+                c.DrawCircle(e.Aim.X,e.Aim.Y,radius,ink);
+                ink.Color=G.Color.ParseColor("#ffebc9");
+                c.DrawCircle(e.Aim.X,e.Aim.Y,radius*Math.Clamp(e.Windup/e.Warning,0,1),ink);
+                ink.SetStyle(G.Paint.Style.Fill!);
+            }
+            }
+            if(e.Swing>0 && !e.Caster)
+            {
+                float r=e.Swing/.28f;
+                if(e.LastCross)
+                {
+                    Bar(e.Aim.X-14*r,Enemy.Top,28*r,Enemy.Bottom-Enemy.Top,"#c9ff9355");
+                    Bar(0,e.Aim.Y-14*r,360,28*r,"#c9ff9355");
+                    Bar(e.Aim.X-3*r,Enemy.Top,6*r,Enemy.Bottom-Enemy.Top,bone);
+                    Bar(0,e.Aim.Y-3*r,360,6*r,bone);
+                }
+                else
+                {
+                    ink.Color=G.Color.Argb((int)(245*r),255,185,100);
+                    ink.SetStyle(G.Paint.Style.Stroke!);
+                    ink.StrokeWidth=6*r;
+                    c.DrawCircle(e.Aim.X,e.Aim.Y,e.Radius*(1-.6f*r),ink);
+                    ink.SetStyle(G.Paint.Style.Fill!);
+                }
+            }
+            Reaper(e);
+            if(e.CastingBeam && e.Windup>0)
+            {
+                float charge=1-e.Windup/Enemy.ChargeTime;
+                int sign=e.Aim.X>=x?1:-1;
+                var tip=e.Windup>e.Warning*.64f?new Vector2(x+sign*28,y-17):new Vector2(x+sign*12,y-39);
+                ink.Color=G.Color.ParseColor(e.Necro?"#bb4cec88":"#b69153fa");
+                c.DrawCircle(tip.X,tip.Y,4+charge*8,ink);
+                ink.Color=G.Color.ParseColor("#fff4dd");
+                c.DrawCircle(tip.X,tip.Y,1+charge*4,ink);
+            }
+            if(e.Elite){
+                Bar(x-30,y-47,60,4,dark);
+                Bar(x-29,y-46,58*e.Health/(e.Boss?720f:300f),2,blood);
+            }
+        }
+        float a=g.Hero.X,b=g.Hero.Y;
+        if(ashes>0 && fallen!=null) Reaper(fallen,1-ashes/.58f);
+        DrawPlayer();
+        if(g.BeamFlash>0)
+        {
+            float k=g.BeamFlash/.22f;
+            RayLine(g.ShotStart,g.ShotEnd,44*k,g.GreenBeam?"#aa17a260":"#aa7437cf");
+            RayLine(g.ShotStart,g.ShotEnd,32*k,g.GreenBeam?"#82ffaf":"#ce97ff");
+            RayLine(g.ShotStart,g.ShotEnd,12*k,"#ffffed");
+        }
+        if(g.Burn>0)Text("−"+g.BurnDamage,b-55-(.65f-g.Burn)*30,17,"#ffb14a",a);
+        if(g.Enemies.Any(e=>e.Cross && e.Windup>0))
+        {
+            ink.Color=G.Color.ParseColor("#15101a");
+            c.DrawCircle(a,b,5,ink);
+            ink.Color=G.Color.ParseColor(g.Enemies.Any(e=>e.Cross && e.Windup>0 && e.InCross(g.Hero))?"#ff6548":jade);
+            c.DrawCircle(a,b,3,ink);
+        }
+        if(g.Slash>0 && transition<=0)
+        {
+            float angle=MathF.Atan2(g.Strike.Y,g.Strike.X)*57.296f;
+            float r=(g.Active?100:65)*(1-g.Slash);
+            ink.Color=G.Color.ParseColor(g.Active?jade:bone);
+            ink.SetStyle(G.Paint.Style.Stroke!);
+            ink.StrokeWidth=g.Active?7:4;
+            box.Set(a-r,b-r,a+r,b+r);
+            c.DrawArc(box,angle-58,116,false,ink);
+            ink.SetStyle(G.Paint.Style.Fill!);
+        }
+        if(g.Active)
+            for(int i=0;i<g.Remaining*5/g.Duration;i++)
+                Text("♦",b-61+3*MathF.Sin(g.Time*5+i),13,jade,a-24+i*12);
+        if(g.Potion is Vector2 p)
+        {
+            Sprite("flask_red",p.X,p.Y+3*MathF.Sin(g.Time*6),29);
+            Text("▼",p.Y-25,15,bone,p.X);
+        }
+        if(g.Hurt>0) Bar(0,0,360,640,"#33ff4433");
+        Vector2 pad=touching?origin:new Vector2(54,580+edge);
+        ink.Color=G.Color.ParseColor("#60ede2c7");
+        ink.SetStyle(G.Paint.Style.Stroke!);
+        ink.StrokeWidth=1.5f;
+        c.DrawCircle(pad.X,pad.Y,32,ink);
+        ink.SetStyle(G.Paint.Style.Fill!);
+        var v=pad+g.Direction*22;
+        c.DrawCircle(v.X,v.Y,13,ink);
+        Hud();
+    }
+    public override bool OnTouchEvent(MotionEvent? e)
+    {
+        if(e==null) return false;
+        if(death>0) return true;
+        Vector2 pos=new((e.GetX()-left)/scale,(e.GetY()-top)/scale);
+        if(e.Action==MotionEventActions.Down)
+        {
+            if(game.Phase==Phase.Choice)
+            {
+                for(int i=0;i<3;i++)
+                    if(pos.X>=20 && pos.X<=340 && pos.Y>=202+100*i && pos.Y<=284+100*i)
+                    {
+                        game.Choose(i);
+                        touching=false;
+                        ashes=0;
+                        clock.Restart();
+                        Invalidate();
+                        break;
+                    }
+                return true;
+            }
+            if(game.Phase==Phase.Menu)
+            {
+                if(guide){if(pos.Y>530){guide=false;Invalidate();}return true;}
+                if(Math.Abs(pos.Y-StartY)<32 && Math.Abs(pos.X-180)<131)NewRun();
+                else if(Math.Abs(pos.Y-StartY-60)<26)
+                {
+                    if(pos.X<192){guide=true;Invalidate();}else ToggleSound();
+                }
+                return true;
+            }
+            if(game.Phase!=Phase.Fight)
+            {
+                if(Math.Abs(pos.Y-534)<30)NewRun();
+                else if(Math.Abs(pos.Y-594)<27){game=new();audio.Stop();Invalidate();}
+                return true;
+            }
+            if(paused)
+            {
+                if(Math.Abs(pos.Y-380)<25){ToggleSound();return true;}
+                if(Math.Abs(pos.Y-438)<25){game=new();paused=false;Invalidate();return true;}
+                if(Math.Abs(pos.Y-317)>32 && !(pos.X>300 && pos.Y<64-edge))return true;
+                paused=false;
+                clock.Restart();
+                Invalidate();
+                return true;
+            }
+            if(pos.X>300 && pos.Y<64-edge)
+            {
+                paused=true;
+                audio.Stop();
+                touching=false;
+                game.Direction=Vector2.Zero;
+                Invalidate();
+                return true;
+            }
+            if(game.ExitOpen && Math.Abs(pos.X-180)<56 && Math.Abs(pos.Y-(158-edge*.42f))<58)
+            {
+                game.NextRoom();
+                touching=false;
+                ashes=0;
+                return true;
+            }
+            if(game.CanReturn && Vector2.Distance(pos,game.Body)<46)
+            {
+                game.Recall();
+                game.Direction=Vector2.Zero;
+                touching=false;
+                return true;
+            }
+            origin=pos;
+            touching=true;
+        }
+        if(e.Action==MotionEventActions.Move && touching)
+        {
+            var v=pos-origin;
+            game.Direction=v/Math.Max(25,v.Length());
+        }
+        if(e.Action is MotionEventActions.Up or MotionEventActions.Cancel)
+        {
+            touching=false;
+            game.Direction=Vector2.Zero;
+        }
+        return true;
+    }
+}
+
+
+

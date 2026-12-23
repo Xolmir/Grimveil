@@ -1,0 +1,486 @@
+using System.Numerics;
+namespace Grimveil;
+
+public enum Phase { Menu, Fight, Victory, Defeat, Choice }
+public enum Gift { Blade, Haste, Heart, Armor, Hourglass, Ember }
+public class Enemy(Vector2 position, bool elite)
+{
+    public Vector2 Pos = position;
+    public bool Elite = elite, Boss, Enraged;
+    public int Cycle;
+    public bool Cross => Boss && Cycle%2==1;
+    public int Health = elite ? 480 : 45;
+    public bool LastCross, Mage, Necro, Raised, Spent, Reviving;
+    public bool Retreating;
+    public bool Caster=>Mage || Necro;
+    public bool CastingBeam=>Caster && !Reviving;
+    public float Recovery;
+    public float Cooldown, Flash, Windup, Swing;
+    public Vector2 Aim, BeamStart, BeamEnd;
+    public const float ChargeTime=1.12f;
+    public const float LockedTime=.5f, BeamRadius=15;
+    public void BeginBeam(Vector2 target)
+    {
+        Windup=ChargeTime;
+        AimBeam(target);
+    }
+    public void AimBeam(Vector2 target)
+    {
+        Aim=target;
+        float reach=Math.Clamp((Vector2.Distance(target,Pos)-12)/42,0,1);
+        BeamStart=Pos+new Vector2(target.X>=Pos.X?26:-26,-14)*reach;
+        var delta=target-BeamStart;
+        if(delta.LengthSquared()<1)delta=target-Pos;
+        if(delta.LengthSquared()<1)delta=Vector2.UnitY;
+        var dir=Vector2.Normalize(delta);
+        float length=800;
+        if(Math.Abs(dir.X)>.0001f)length=Math.Min(length,((dir.X>0?360:0)-BeamStart.X)/dir.X);
+        if(Math.Abs(dir.Y)>.0001f)length=Math.Min(length,((dir.Y>0?Bottom:Top)-BeamStart.Y)/dir.Y);
+        BeamEnd=BeamStart+dir*length;
+    }
+    public bool InBeam(Vector2 point)
+    {
+        var line=BeamEnd-BeamStart;
+        float u=Vector2.Dot(point-BeamStart,line)/Math.Max(.001f,line.LengthSquared());
+        return u>=0 && u<=1 && Vector2.DistanceSquared(BeamStart+u*line,point)<=BeamRadius*BeamRadius;
+    }
+    public float Warning => Cross ? 1.35f : Elite ? 1.1f : .9f;
+    public const float Width=19, Top=110, Bottom=780, Safe=5;
+    public bool InCross(Vector2 point)
+    {
+        var d=Vector2.Abs(point-Aim);
+        return (point.Y>Top+Safe && point.Y<Bottom-Safe && d.X<Width-Safe)
+            || (point.X>Safe && point.X<360-Safe && d.Y<Width-Safe);
+    }
+    public float Radius => Elite ? 40 : 31;
+}
+public class Battle
+{
+    public Phase Phase;
+    public record struct Tile(int X,int Y,int W,int H,char Kind)
+    {
+        public bool Contains(Vector2 p,float margin=0) =>
+            p.X>X-margin && p.X<X+W+margin && p.Y>Y-margin && p.Y<Y+H+margin;
+    }
+    // Aynı sınırlar şövalye, büyücü ve diğer düşmanlar için geçerli.
+    public float Bottom=600;
+    public const float Left=22, Right=338, North=155;
+    public bool Inside(Vector2 p)=>p.X>=Left && p.X<=Right && p.Y>=North && p.Y<=Bottom;
+    readonly Tile[][] maps=new Tile[3][];
+    public Battle(int? seed=null)
+    {
+        var random=seed.HasValue?new Random(seed.Value):Random.Shared;
+        for(int room=0;room<3;room++)maps[room]=Layout(random,room);
+    }
+    static Tile[] Layout(Random rng,int room)
+    {
+        // Kapı, doğuş noktaları, kenar yolları ve orta koridor boş kalır.
+        char[] kinds=(room switch{0=>"BBPL",1=>"BPPBL",_=>"LLPBB"}).ToCharArray();
+        rng.Shuffle(kinds);
+        var tiles=new List<Tile>();
+        bool left=rng.Next(2)==0;
+        for(int i=0;i<kinds.Length;i++)
+        {
+            int width=rng.Next(58,77);
+            int height=kinds[i]=='B'?19:23;
+            int x=rng.Next(58,149-width);
+            if(!left)x=360-x-width;
+            int y=i switch {
+                0 or 1=>rng.Next(269,299),
+                2 or 3=>rng.Next(380,444),
+                _=>rng.Next(550,564)
+            };
+            tiles.Add(new(x,y,width,height,kinds[i]));
+            if(i%2==0)left=!left; else left=rng.Next(2)==0;
+        }
+        return tiles.ToArray();
+    }
+    public Tile[] Tiles=>maps[Room-1];
+    float lava;
+    public float Burn;
+    public int BurnDamage;
+    public Vector2 Feet=>Hero+new Vector2(0,30);
+    public bool OnLava(Tile t)=>t.Kind=='L' && Math.Abs(Feet.X-t.X-t.W*.5f)<t.W*.5f+6
+        && Math.Abs(Feet.Y-t.Y-t.H*.5f)<t.H*.5f+5;
+    public bool Blocked(Vector2 pos,bool spirit=false)
+    {
+        foreach(var t in Tiles)
+            if((t.Kind=='B' || (t.Kind=='P' && !spirit)) && t.Contains(pos,9)) return true;
+        return false;
+    }
+    bool Visible(Vector2 a,Vector2 b)
+    {
+        var d=b-a;
+        foreach(var t in Tiles)
+        {
+            if(t.Kind=='L')continue;
+            float near=0,far=1;
+            if(Intersect(a.X,d.X,t.X-9,t.X+t.W+9,ref near,ref far) &&
+               Intersect(a.Y,d.Y,t.Y-9,t.Y+t.H+9,ref near,ref far))return false;
+        }
+        return true;
+    }
+    static bool Intersect(float x,float delta,float lo,float hi,ref float near,ref float far)
+    {
+        if(Math.Abs(delta)<.0001f)return x>lo && x<hi;
+        float u=(lo-x)/delta,v=(hi-x)/delta;
+        near=Math.Max(near,Math.Min(u,v));
+        far=Math.Min(far,Math.Max(u,v));
+        return near<far;
+    }
+
+    // Düşmanlar engellerin köşelerini dolaşır.
+    readonly Vector2[] nodes=new Vector2[30];
+    readonly float[] costs=new float[30];
+    readonly bool[] used=new bool[30];
+    Vector2 Route(Vector2 start)
+    {
+        if(Visible(start,Hero))return Hero;
+        int n=1;
+        nodes[0]=Hero;
+        foreach(var t in Tiles)
+        {
+            if(t.Kind=='L')continue;
+            for(int i=0;i<4;i++)
+                nodes[n++]=new((i%2==0?t.X-14:t.X+t.W+14),(i<2?t.Y-14:t.Y+t.H+14));
+        }
+        Array.Fill(costs,float.PositiveInfinity);
+        Array.Clear(used);
+        costs[0]=0;
+        float best=float.PositiveInfinity; Vector2 dest=Hero;
+        for(int k=0;k<n;k++)
+        {
+            int j=-1;
+            for(int i=0;i<n;i++)if(!used[i] && (j<0 || costs[i]<costs[j]))j=i;
+            used[j]=true;
+            float d=Vector2.Distance(start,nodes[j]);
+            if(d>.05f && costs[j]+d<best && Visible(start,nodes[j])){best=costs[j]+d;dest=nodes[j];}
+            for(int i=0;i<n;i++)if(!used[i] && Visible(nodes[j],nodes[i]))
+                costs[i]=Math.Min(costs[i],costs[j]+Vector2.Distance(nodes[j],nodes[i]));
+        }
+        return dest;
+    }
+
+    // Şövalye 150 birim/sn hareket eder. Büyücü kaçarken yakalanabilir.
+    void Retreat(Enemy e,float dt)
+    {
+        Vector2 away=e.Pos-Hero;
+        if(away.LengthSquared()<.01f)away=Vector2.UnitX;
+        away=Vector2.Normalize(away);
+        var side=new Vector2(-away.Y,away.X);
+        float high=float.NegativeInfinity;
+        Vector2 chosen=e.Pos;
+        for(int i=0;i<16;i++)
+        {
+            float angle=i*MathF.PI/8;
+            var dir=away*MathF.Cos(angle)+side*MathF.Sin(angle);
+            var dest=e.Pos+dir*dt*78;
+            if(!Inside(dest) || Blocked(dest))continue;
+            float gain=Vector2.Distance(dest,Hero)-Vector2.Distance(e.Pos,Hero);
+            if(gain<-.001f)continue;
+            float score=Vector2.Dot(dir,away)*3;
+            for(int j=1;j<=4;j++)
+            {
+                var look=e.Pos+dir*(j*9);
+                if(!Inside(look) || Blocked(look))break;
+                score+=1;
+            }
+            if(score>high){high=score;chosen=dest;}
+        }
+        e.Pos=chosen;
+    }
+
+    public Vector2 Hero = new(180,330), Direction, Strike;
+    public List<Enemy> Enemies = new();
+    public Vector2? Potion;
+    public float BeamFlash;
+    public bool GreenBeam;
+    public Vector2 ShotStart, ShotEnd;
+    public Vector2? Grave;
+    public int Level=1, XP;
+    public float LevelFlash;
+    public int Health=100, Kills, Room=1;
+    public float Resolve;
+    public float Power=>Active?1:Resolve/100;
+    public readonly List<Gift> Gifts=new();
+    public readonly Gift[] Offers=new Gift[3];
+    public int MaxHealth=>Gifts.Contains(Gift.Heart)?125:100;
+    public float Duration=>Gifts.Contains(Gift.Hourglass)?13:10;
+    public float Delay=>(Active?.38f:.68f)*(Gifts.Contains(Gift.Haste)?.8f:1);
+    public int Damage=>(int)MathF.Round(((Gifts.Contains(Gift.Blade)?19:15)+Level-1)*(1+Power));
+    public int Incoming(int raw)=>Math.Max(1,(int)MathF.Round(raw*(1-.9f*Power)*(Gifts.Contains(Gift.Armor)?.75f:1)));
+
+    public int Goal => Room==1?4:Room==2?3:1;
+    public bool Clear => Kills==Goal;
+    public bool ExitOpen => Clear && !Active && Returning<=0 && Room<3;
+    public bool NextRoom()
+    {
+        if(!ExitOpen || Phase!=Phase.Fight) return false;
+        Direction=Vector2.Zero;
+        Phase=Phase.Choice;
+        // Her odada bir saldırı, bir savunma, bir ruh seçeneği.
+        for(int i=0;i<3;i++)
+        {
+            var first=(Gift)(2*i);
+            var second=(Gift)(2*i+1);
+            Offers[i]=Gifts.Contains(first)?second:Gifts.Contains(second)?first:
+                Random.Shared.Next(2)==0?first:second;
+        }
+        Sound?.Invoke("heal");
+        return true;
+    }
+    public bool Choose(int index)
+    {
+        if(Phase!=Phase.Choice || index<0 || index>=3)return false;
+        Gifts.Add(Offers[index]);
+        if(Offers[index]==Gift.Heart)Health=Math.Min(MaxHealth,Health+25);
+        Phase=Phase.Fight;
+        Room++;
+        Grave=null;
+        Burn=lava=0;
+        Hero=new(180,490);
+        Direction=Vector2.Zero;
+        Kills=spawned=0;
+        attack=Slash=0;
+        spawn=.65f;
+        Potion=null;
+        Sound?.Invoke("home");
+        return true;
+    }
+    public float Remaining, Time, Slash, Hurt;
+    float attack, spawn = .6f;
+    int spawned;
+    public Vector2 Body, ReturnFrom;
+    public float Returning;
+    public Action<string>? Sound;
+    public Action<Enemy>? Slain;
+    public bool CanReturn => Active && Clear && Health>0;
+    public void Recall()
+    {
+        if (!CanReturn) return;
+        StartReturn();
+    }
+    void StartReturn()
+    {
+        ReturnFrom=Hero;
+        Remaining=0;
+        Returning=.58f;
+        Sound?.Invoke("home");
+    }
+    public bool Active => Remaining > 0;
+
+    // Önce hasar uygulanır. Ölümcül darbe modu başlatamaz.
+    public void Hit(int damage)
+    {
+        Health = Math.Max(0, Health - Incoming(damage));
+        Hurt = .22f;
+        Sound?.Invoke("hurt");
+        if (Active) return;
+        if (Health == 0) Phase = Phase.Defeat;
+        else
+        {
+            Charge(damage*.85f);
+        }
+    }
+    void Charge(float amount)
+    {
+        if(Enemies.Count==0 || Active || Health==0 || Returning>0) return;
+        Resolve=Math.Min(100,Resolve+amount*(Gifts.Contains(Gift.Ember)?1.35f:1));
+        if(Resolve>=100)
+        {
+            Body=Hero;
+            Remaining = Duration;
+            Sound?.Invoke("rise");
+            Resolve = 0;
+        }
+    }
+
+    public void Step(float dt)
+    {
+        if (Phase != Phase.Fight) return;
+        if(Returning>0)
+        {
+            Returning=Math.Max(0,Returning-dt);
+            Hero=Vector2.Lerp(ReturnFrom,Body,1-MathF.Pow(Returning/.58f,2));
+            if(Returning==0 && Room==3 && Clear) Phase=Phase.Victory;
+            return;
+        }
+        LevelFlash-=dt;
+        BeamFlash-=dt;
+        Time += dt;
+        Slash -= dt;
+        Hurt -= dt;
+        if (Active && (Remaining -= dt) <= 0)
+        {
+            if(Health>0) StartReturn();
+            else { Phase = Phase.Defeat; Sound?.Invoke("break"); }
+            return;
+        }
+        var next=Vector2.Clamp(Hero+Direction*dt*(Active?175:150),new(Left,North),new(Right,Bottom));
+        if(!Blocked(new(next.X,Hero.Y),Active))Hero.X=next.X;
+        if(!Blocked(new(Hero.X,next.Y),Active))Hero.Y=next.Y;
+        if(ExitOpen && Hero.Y<=174 && Math.Abs(Hero.X-180)<36 && Direction.Y<0)
+        {
+            NextRoom();
+            return;
+        }
+        Burn-=dt;
+        lava-=dt;
+        if(!Active && lava<=0)
+            foreach(var t in Tiles) if(OnLava(t))
+            {
+                lava=.9f;
+                int before=Health;
+                Hit(8);
+                Burn=.65f;
+                BurnDamage=before-Health;
+                if(Phase==Phase.Defeat)return;
+                break;
+            }
+        if (!Clear && spawned<Goal && (spawn-=dt)<=0 && (Room!=2 || spawned!=2 || Kills==2))
+        {
+            Vector2[] points = [new(42,225),new(310,505),new(307,228),new(48,510)];
+            bool elite=Room==3 || (Room==2 && spawned==2);
+            var enemy=new Enemy(elite?new(180,216):points[spawned],elite);
+            if(Room==1 && spawned==2){enemy.Mage=true;enemy.Health=42;}
+            if(Room==2 && spawned==1){enemy.Necro=true;enemy.Health=65;enemy.Pos=new(295,215);}
+            if(Room==2 && elite) enemy.Health=300;
+            if(Room==3) { enemy.Boss=true; enemy.Health=720; enemy.Cycle=1; }
+            Enemies.Add(enemy);
+            spawned++;
+            spawn=Room==2?1.7f:3;
+        }
+        Charge(dt*3);
+        Enemy? revived=null;
+        Enemy? target = null;
+        float closest = Active ? 100 : 65;
+        foreach (var e in Enemies)
+        {
+            if(e.Boss && !e.Enraged && e.Health<=360 && e.Windup<=0 && e.Recovery<=0)
+            {
+                e.Enraged=true;
+                e.Pos=new(180,235);
+                e.Cycle=1;
+                e.Windup=0;
+                e.Cooldown=.6f;
+                Sound?.Invoke("roar");
+            }
+            var gap = Hero - e.Pos;
+            float dist = gap.Length();
+            e.Flash -= dt;
+            e.Cooldown -= dt;
+            e.Swing-=dt;
+            e.Recovery-=dt;
+            if(e.Windup>0)
+            {
+                // Şarjın son yarım saniyesinde yön değişmez.
+                if(e.CastingBeam && e.Windup>Enemy.LockedTime)e.AimBeam(Hero);
+                e.Windup-=dt;
+                if(e.Windup<=0)
+                {
+                    e.LastCross=e.Cross;
+                    e.Swing=.28f;
+                    e.Recovery=e.Boss?1.05f:.78f;
+                    if(e.CastingBeam)
+                    {
+                        GreenBeam=e.Necro;
+                        ShotStart=e.BeamStart;
+                        ShotEnd=e.BeamEnd;
+                        BeamFlash=.22f;
+                    }
+                    Sound?.Invoke(e.CastingBeam?"pulse":e.Caster?"rise":"blade");
+                    e.Cooldown=e.Caster?2f:e.Elite?1.22f:1.4f;
+                    var d=Vector2.Abs(Hero-e.Aim);
+                    bool struck=e.CastingBeam?e.InBeam(Hero):e.Cross ? e.InCross(Hero) : d.Length()<e.Radius;
+                    if(e.Reviving && Grave is Vector2 fallen)
+                    {
+                        revived=new Enemy(fallen,false){Raised=true,Health=30};
+                        e.Spent=true;
+                        e.Reviving=false;
+                        Grave=null;
+                        Kills--;
+                    }
+                    else if(struck) Hit(e.Boss?18:e.Elite?14:e.Caster?9:5);
+                    e.Cycle++;
+                    if(Phase==Phase.Defeat) return;
+                }
+            }
+            else if(e.Caster)
+            {
+                if(dist<105)e.Retreating=true;
+                if(dist>=145)e.Retreating=false;
+                if(e.Recovery<=0)
+                {
+                    if(e.Retreating) Retreat(e,dt);
+                    else if(e.Necro && !e.Spent && Grave is Vector2 grave)
+                    {
+                        e.Reviving=true;
+                        e.Aim=grave;
+                        e.Windup=1.45f;
+                        Sound?.Invoke("heal");
+                    }
+                    else if(e.Cooldown<=0)
+                    {
+                        e.BeginBeam(Hero);
+                        Sound?.Invoke("chime");
+                    }
+                }
+            }
+            else if(e.Recovery<=0 && !e.Enraged && (dist> (e.Elite?59:54) || (!Active && !Visible(e.Pos,Hero))) && !(e.Cross && e.Cooldown<=0))
+                {
+                    var path=Route(e.Pos)-e.Pos;
+                    var nextPos=e.Pos+path/Math.Max(.001f,path.Length())*Math.Min(path.Length(),(e.Elite?68:55)*dt);
+                    if(Inside(nextPos) && !Blocked(nextPos))e.Pos=nextPos;
+                }
+            else if(e.Cooldown<=0)
+            {
+                e.Aim=Hero; e.Windup=e.Warning;
+                Sound?.Invoke(e.Elite?"roar":"hiss");
+                Sound?.Invoke("scrape");
+            }
+            if (dist < closest && (Active || Visible(e.Pos,Hero))) { closest = dist; target = e; }
+        }
+        if(revived!=null) Enemies.Add(revived);
+        attack -= dt;
+        if (target != null && attack <= 0)
+        {
+            Strike = target.Pos - Hero;
+            Slash = .26f;
+            Sound?.Invoke("blade");
+            attack = Delay;
+            target.Flash = .15f;
+            target.Health -= Damage;
+            if (target.Health <= 0)
+            {
+                Sound?.Invoke(target.Elite?"fall":"fade");
+                Slain?.Invoke(target);
+                Enemies.Remove(target);
+                Kills++;
+                if(!target.Raised && !target.Boss)
+                {
+                    if(Room==2 && !target.Caster && !target.Elite) Grave=target.Pos;
+                    XP+=target.Elite?50:25;
+                    if(XP>=100)
+                    {
+                        XP-=100;
+                        Level++;
+                        LevelFlash=1.5f;
+                        Sound?.Invoke("heal");
+                    }
+                }
+                if (target.Elite || Clear) Potion = target.Pos;
+            }
+        }
+        // Şişe yerde kalır. Sıfır candayken bile toplanabilir.
+        if (Potion is Vector2 p && Vector2.Distance(Hero,p) < 32)
+        {
+            Health = Math.Min(MaxHealth, Health + 30);
+            Potion = null;
+            Sound?.Invoke("heal");
+        }
+        if (Room==3 && Clear && !Active && Health > 0) Phase = Phase.Victory;
+    }
+}
+
+
+

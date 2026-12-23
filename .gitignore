@@ -1,0 +1,12 @@
+/*
+!/.gitignore
+!/Grimveil/
+!/Tests/
+!/Grimveil.sln
+!/Sunum.txt
+!/PLAN.md
+**/bin/
+**/obj/
+.vs/
+*.user
+*.keystore
