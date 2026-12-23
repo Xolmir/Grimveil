@@ -79,9 +79,10 @@ public partial class ArenaView : Android.Views.View
             return;
         }
         if(game.Phase==Phase.Menu)menuTime+=dt;
+        if(!paused && ashes>0)ashes=Math.Max(0,ashes-dt);
         if(!paused && game.Phase==Phase.Fight)
         {
-            ashes-=dt;
+
             if (transition > 0) transition=Math.Max(0,transition-dt);
             else
             {
@@ -121,7 +122,7 @@ public partial class ArenaView : Android.Views.View
         else if(game.Phase!=Phase.Fight) Cover();
         else DrawBattle();
         c.Restore();
-        if(!paused && game.Phase==Phase.Fight) PostInvalidateOnAnimation();
+        if(!paused && (game.Phase==Phase.Fight || ashes>0)) PostInvalidateOnAnimation();
         if(game.Phase==Phase.Menu && !guide)PostInvalidateDelayed(40);
     }
     bool paused, facingLeft;
@@ -164,8 +165,8 @@ public partial class ArenaView : Android.Views.View
     }
     void OfferScreen()
     {
-        Floor();
-        Bar(0,-edge,360,640+2*edge,"#cb080914");
+        DrawBattle();
+        Bar(0,-edge,360,640+2*edge,"#c0080914");
         Text(game.Room==1?"I    /    KÜL GEÇİDİ":"II    /    AY MEZARLIĞI",111,12,jade);
         Text("Bir güç seç",157,29);
         for(int i=0;i<3;i++)
@@ -242,16 +243,17 @@ public partial class ArenaView : Android.Views.View
         Text("Ekip",y+61,13,bone,296);
         foreach(int x in new[]{121,239})Bar(x,y+48,1,16,"#967c59");
     }
+    bool victoryWait=>game.Phase==Phase.Victory && ashes>.03f;
     void Cover()
     {
         if(game.Phase==Phase.Menu){MainMenu();return;}
         if(game.Phase==Phase.Defeat)DeathScene();
         else DrawBattle();
-        Report();
+        if(!victoryWait)Report();
     }
     void NewRun()
     {
-        game=new(){Phase=Phase.Fight,Sound=audio.Play,Slain=e=>{fallen=e;ashes=.58f;}};
+        game=new(){Phase=Phase.Fight,Sound=audio.Play,Slain=e=>{fallen=e;ashes=ashDuration=e.Elite?1.12f:.58f;}};
         page=0; sheet=false; ashes=wind=transition=death=beat=0;
         row=0;
         touching=facingLeft=paused=guide=false;
@@ -445,7 +447,7 @@ public partial class ArenaView : Android.Views.View
     float death;
     bool lostSoul;
     Enemy? fallen;
-    float ashes;
+    float ashes,ashDuration;
     readonly G.Rect[] poses=[
         new(20,35,298,280), new(333,35,599,280), new(643,35,915,280), new(958,35,1230,280),
         new(15,316,300,587),new(320,316,609,587),new(611,316,934,587),new(953,316,1236,587),
@@ -473,13 +475,21 @@ public partial class ArenaView : Android.Views.View
         c.Save();
         c.Translate(x,y);
         if(e.Caster && (e.Windup>0 || e.Swing>0)?e.Aim.X>=x:x<game.Hero.X)c.Scale(-1,1);
-        if(e.Flash>0)c.Rotate(8);
+        if(e.Flash>0 && fade==0){c.Translate(e.Flash*27,0);c.Rotate(9);}
         box.Set(-w/2,-h,w/2,0);
         pixels.FilterBitmap=true;
         pixels.Alpha=(int)(255*(1-fade));
         pixels.SetColorFilter(null);
         if(fade>0)c.ClipRect(-w,-h*(1-fade),w,h);
-        c.DrawBitmap(art[e.Caster?"mages":"foes"],src,box,pixels);
+        var atlas=art[e.Caster?"mages":"foes"];
+        c.DrawBitmap(atlas,src,box,pixels);
+        if(e.Flash>.1f && fade==0)
+        {
+            pixels.Alpha=145;
+            pixels.SetColorFilter(ghost);
+            c.DrawBitmap(atlas,src,box,pixels);
+            pixels.SetColorFilter(null);
+        }
         pixels.Alpha=255;
         pixels.FilterBitmap=false;
         c.Restore();
@@ -626,7 +636,7 @@ public partial class ArenaView : Android.Views.View
             }
         }
         float a=g.Hero.X,b=g.Hero.Y;
-        if(ashes>0 && fallen!=null) Reaper(fallen,1-ashes/.58f);
+        if(ashes>0 && fallen!=null) Reaper(fallen,1-ashes/ashDuration);
         DrawPlayer();
         if(g.BeamFlash>0)
         {
@@ -680,7 +690,7 @@ public partial class ArenaView : Android.Views.View
     public override bool OnTouchEvent(MotionEvent? e)
     {
         if(e==null) return false;
-        if(death>0) return true;
+        if(death>0 || victoryWait) return true;
         Vector2 pos=new((e.GetX()-left)/scale,(e.GetY()-top)/scale);
         if(e.Action==MotionEventActions.Down)
         {

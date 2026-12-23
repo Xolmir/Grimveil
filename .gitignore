@@ -10,3 +10,4 @@
 .vs/
 *.user
 *.keystore
+!/Effects.py

@@ -5,7 +5,6 @@ namespace Grimveil;
 public partial class ArenaView
 {
     readonly G.Rect[] landscapes=[new(1,0,511,1024),new(513,0,1023,1024),new(1025,0,1535,1024)];
-    readonly G.Rect[] rulers=[new(0,0,570,539),new(588,0,1254,539),new(0,544,600,1254),new(605,544,1254,1254)];
     G.Bitmap? ground;
     Battle.Tile[]? cachedTiles;
     readonly G.Rect molten=new();
@@ -96,25 +95,47 @@ public partial class ArenaView
 
     void Lord(Enemy e,float fade)
     {
-        var src=rulers[(e.Boss?2:0)+(e.Windup>0 || e.Swing>0?1:0)];
-        float h=e.Boss?93:74,w=h*src.Width()/src.Height();
-        float bob=MathF.Sin(game.Time*(e.Boss?3:7))*(e.Boss?5:2);
+        float progress=Math.Clamp(1-e.Windup/e.Warning,0,1);
+        int frame=fade>0 ? 12+Math.Min(3,(int)(fade*5)) :
+            e.Dash>0 || e.Swing>0 ? 7 :
+            e.Flash>0 ? 8+Math.Clamp((int)((.24f-e.Flash)*16),0,3) :
+            e.Windup>0 ? 4+(int)(progress*3) :
+            e.Recovery>0 ? 11 : (int)(game.Time*6)%4;
+        var atlas=art[e.Boss?"monarch":"frost"];
+        int col=frame%4,rowId=frame/4;
+        cell.Set(col*atlas.Width/4,rowId*atlas.Height/4,(col+1)*atlas.Width/4,(rowId+1)*atlas.Height/4);
+        float h=e.Boss?100:88;
+        float bob=fade>0?0:MathF.Sin(game.Time*(e.Boss?3:7))*(e.Boss?4:1.5f);
+        float kick=fade==0?Math.Max(0,e.Flash)*25:0;
         c.Save();
-        c.Translate(e.Pos.X,e.Pos.Y+30);
-        ink.Color=G.Color.ParseColor("#81080012");
+        c.Translate(e.Pos.X,e.Pos.Y+35);
+        ink.Color=Tint("#81080012");
         c.DrawOval(-29,-6,29,4,ink);
-        if((e.Windup>0?e.Aim.X:game.Hero.X)>e.Pos.X)c.Scale(-1,1);
-        if(e.Flash>0)c.Rotate(6);
-        box.Set(-w/2,bob-h,w/2,bob);
-        pixels.Alpha=(int)(255*(1-fade));
+        if((e.Windup>0 || e.Dash>0?e.Aim.X:game.Hero.X)>e.Pos.X)c.Scale(-1,1);
+        c.Translate(kick,0);
+        box.Set(-h/2,bob-h,h/2,bob);
+        pixels.Alpha=(int)(255*Math.Clamp((1-fade)*4,0,1));
         pixels.FilterBitmap=true;
         pixels.SetColorFilter(null);
-        c.ClipRect(-w,bob-h*(1-fade),w,10);
-        c.DrawBitmap(art["lords"],src,box,pixels);
+        c.DrawBitmap(atlas,cell,box,pixels);
+        if(e.Flash>.16f && fade==0)
+        {
+            pixels.SetColorFilter(ghost);
+            pixels.Alpha=110;
+            c.DrawBitmap(atlas,cell,box,pixels);
+            pixels.SetColorFilter(null);
+        }
         pixels.Alpha=255;
         pixels.FilterBitmap=false;
+        if(e.Enraged && fade==0)
+        {
+            float a=game.Time*2;
+            for(int i=0;i<6;i++,a+=1.047f)
+                Bar(32*MathF.Cos(a),-68+10*MathF.Sin(a),3,3,"#ff953c");
+        }
         c.Restore();
-        if(fade>0)Fragments(e.Pos.X,e.Pos.Y+30-h*(1-fade),fade,false);
+        if(fade>.56f)Fragments(e.Pos.X,e.Pos.Y+15,(fade-.56f)/.44f,e.Ram);
+        else if(fade==0 && e.Flash>0)Fragments(e.Pos.X,e.Pos.Y-4,(1-e.Flash/.24f)*.5f,e.Ram);
     }
 
     void Seal(float x,float y,float size)

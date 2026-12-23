@@ -17,6 +17,7 @@ public class Enemy(Vector2 position, bool elite)
     public int Health = elite ? 480 : 45;
     public bool LastCross, Mage, Necro, Raised, Spent, Reviving;
     public bool Retreating;
+    public string Voice=>Boss?"king":Elite?"ram":Necro?"grave":Mage?"mage":"monk";
     public bool Caster=>Mage || Necro;
     public bool CastingBeam=>Caster && !Reviving;
     public float Recovery;
@@ -309,7 +310,7 @@ public class Battle
         DamageTaken+=loss;
         Health-=loss;
         Hurt = .22f;
-        Sound?.Invoke("hurt");
+        Sound?.Invoke(Health==0 && !Active?"hero_down":Active?"soul_hit":"hurt");
         if (Active) return;
         if (Health == 0) { Cause=source; Phase = Phase.Defeat; }
         else
@@ -432,7 +433,8 @@ public class Battle
                         ShotEnd=e.BeamEnd;
                         BeamFlash=.22f;
                     }
-                    Sound?.Invoke(e.CastingBeam?"pulse":e.Caster?"rise":"blade");
+                    Sound?.Invoke(e.CastingBeam?"pulse":e.Reviving?"revive":e.Voice+"_strike");
+                    if(e.CastingBeam)Sound?.Invoke(e.Voice+"_strike");
                     e.Cooldown=e.Caster?2f:e.Elite?1.22f:1.4f;
                     var d=Vector2.Abs(Hero-e.Aim);
                     var lane=e.DashEnd-e.DashStart;
@@ -464,7 +466,7 @@ public class Battle
                         e.Reviving=true;
                         e.Aim=grave;
                         e.Windup=1.45f;
-                        Sound?.Invoke("heal");
+                        Sound?.Invoke("ritual");
                     }
                     else if(e.Cooldown<=0)
                     {
@@ -496,7 +498,7 @@ public class Battle
             else if(e.Cooldown<=0 && !e.Rush)
             {
                 e.Aim=Hero; e.Windup=e.Warning;
-                Sound?.Invoke(e.Elite?"roar":"hiss");
+                Sound?.Invoke(e.Boss?"edict":e.Elite?"roar":"hiss");
                 Sound?.Invoke("scrape");
             }
             if (e.Dash<=0 && dist < closest && (Active || Visible(e.Pos,Hero))) { closest = dist; target = e; }
@@ -509,12 +511,13 @@ public class Battle
             Slash = .26f;
             Sound?.Invoke("blade");
             attack = Delay;
-            target.Flash = .15f;
+            target.Flash = target.Elite?.24f:.17f;
             DamageDone+=Math.Min(target.Health,Damage);
             target.Health -= Damage;
+            Sound?.Invoke(target.Voice+(target.Health<=0?"_down":"_hit"));
             if (target.Health <= 0)
             {
-                Sound?.Invoke(target.Elite?"fall":"fade");
+
                 Slain?.Invoke(target);
                 Enemies.Remove(target);
                 Defeated++;
