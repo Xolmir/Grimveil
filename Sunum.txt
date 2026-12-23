@@ -1,4 +1,4 @@
-GRIMVEIL 1.12  /  Okul sunumu
+GRIMVEIL 1.12.1  /  Okul sunumu
 
 Yeni Oyun düğmesine dokun. Parmağını sürükleyerek hareket et. Kılıç yakın menzilde otomatik vurur.
 İç halka kapanmadan kırmızı alanı terk et. Sağ üstteki iki çizgi oyunu duraklatır. Devam Et ile dön. Ses tercihi kaydedilir. Her yeni turda engellerin yerleşimi değişir.

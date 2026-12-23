@@ -6,9 +6,20 @@ public partial class ArenaView
 {
     readonly G.Rect[] landscapes=[new(1,0,511,1024),new(513,0,1023,1024),new(1025,0,1535,1024)];
     readonly G.Rect[] rulers=[new(0,0,570,539),new(588,0,1254,539),new(0,544,600,1254),new(605,544,1254,1254)];
-    void Floor()
+    G.Bitmap? ground;
+    Battle.Tile[]? cachedTiles;
+    readonly G.Rect molten=new();
+    void BakeGround()
     {
         var g=game;
+        var screen=c;
+        ground?.Dispose();
+        // Sabit zemin yalnız oda veya çözünürlük değiştiğinde hazırlanır.
+        ground=G.Bitmap.CreateBitmap(Width,Height,G.Bitmap.Config.Argb8888!)!;
+        using var canvas=new G.Canvas(ground);
+        c=canvas;
+        c.Translate(left,top);
+        c.Scale(scale,scale);
         box.Set(0,-edge,360,640+edge);
         c.DrawBitmap(art["passes"],landscapes[g.Room-1],box,null);
         foreach(var t in g.Tiles)
@@ -16,18 +27,19 @@ public partial class ArenaView
             float x=t.X,y=t.Y+30,w=t.W,h=t.H;
             if(t.Kind=='L')
             {
-                // Kırık kaya kıyısının içindeki her renkli şerit aynı temas alanına karşılık gelir.
+                pixels.FilterBitmap=true;
+                pixels.SetColorFilter(null);
+                box.Set(x-13,y-6,x+w+13,y+h+6);
+                c.DrawBitmap(art["terrain"],terrain[1],box,pixels);
+                // Doku şeritleri ayak testindeki kırık kenarlar arasında kalır.
                 for(int j=0;j<12;j++)
                 {
                     float u=(j+.5f)/12, l=x+j*w/12, a=t.Rim(u,false), b=t.Rim(u,true);
-                    float width=w/12+.2f;
-                    Bar(l,a-2,width,b-a+5,"#301a20");
-                    Bar(l,a,width,b-a,"#c43216");
-                    float mid=(a+b)/2+MathF.Sin(j*3+g.Time*2)*(b-a)*.16f;
-                    Bar(l,mid-(b-a)*.23f,width,(b-a)*.46f,"#f56d20");
-                    Bar(l,mid-1,width,2,"#ffda71");
-                    if(j%3==1)Bar(l,a-(g.Time*16+j*7)%18,1,2,"#ffd481");
+                    molten.Set(640+j*47,691,687+j*47,750);
+                    box.Set(l,a,l+w/12+.1f,b);
+                    c.DrawBitmap(art["terrain"],molten,box,pixels);
                 }
+                pixels.FilterBitmap=false;
                 continue;
             }
             bool wall=t.Kind=='B';
@@ -44,15 +56,32 @@ public partial class ArenaView
                 Bar(px,py-1,2+j%3,1,g.Room==2?"#aa9daaba":"#aa786759");
             }
         }
+        cachedTiles=g.Tiles;
+        c=screen;
+    }
+    readonly float[] flakes=new float[168];
+    void Floor()
+    {
+        var g=game;
+        if(ground==null || ground.Width!=Width || ground.Height!=Height || cachedTiles!=g.Tiles)BakeGround();
+        box.Set(-left/scale,-edge,360+left/scale,640+edge);
+        c.DrawBitmap(ground!,null,box,null);
+        foreach(var t in g.Tiles)
+            if(t.Kind=='L')for(int i=0;i<4;i++)
+                Bar(t.X+(i+.5f)*t.W/4,t.Y+42-(g.Time*16+i*7)%22,1,2,"#ffc679");
         bool snow=g.Room==2;
         for(int j=0;j<(snow?84:26);j++)
         {
             float depth=1+j%4*.4f;
             float px=(j*113+g.Time*depth*6+12*MathF.Sin(g.Time+j)+360)%360;
             float py=(j*53+g.Time*depth*(snow?19:9))%(640+2*edge)-edge;
-            ink.Color=G.Color.ParseColor(snow?"#99e4f7ff":"#bdffad59");
-            c.DrawCircle(px,snow?py:640-py,.55f*depth,ink);
+            flakes[j*2]=px;
+            flakes[j*2+1]=snow?py:640-py;
         }
+        ink.Color=G.Color.ParseColor(snow?"#99e4f7ff":"#bdffad59");
+        ink.StrokeWidth=1.35f;
+        c.DrawPoints(flakes,0,snow?168:52,ink);
+        ink.StrokeWidth=1;
         if(g.ExitOpen)
         {
             for(int i=0;i<3;i++)
@@ -114,7 +143,22 @@ public partial class ArenaView
         if(facingLeft)c.Scale(-1,1);
         c.Rotate(wounds*2.4f-(game.Hurt>0?7:0));
         c.Scale(1,1-wounds*.035f);
+        // Hasarlı atkının uçları kademeli olarak yırtılır.
+        c.Save();
+        if(wounds>0 && frame<12)
+        {
+            ray.Rewind();
+            float tail=-39+wounds*4;
+            ray.MoveTo(-46,-86);
+            ray.LineTo(46,-86);ray.LineTo(46,18);
+            ray.LineTo(-46,18);ray.LineTo(-46,-20);
+            ray.LineTo(tail,-23);ray.LineTo(tail+5,-28);
+            ray.LineTo(tail-2,-28);ray.LineTo(tail+6,-36);
+            ray.LineTo(-46,-41);ray.Close();
+            c.ClipPath(ray);
+        }
         Knight(frame,0,-29,85,false);
+        c.Restore();
         for(int j=0;j<wounds;j++)
         {
             float a=-9+j*7,b=-37+j*4;

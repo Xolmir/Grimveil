@@ -295,5 +295,3 @@ foreach(int fps in new[]{30,60,120})
     Check(soul.DamageTaken==100 && soul.Souls==1 && soul.Rescues==1 && soul.Healing==30 && soul.ZeroTime>=.19f);
 }
 Console.WriteLine("Lava edge, flight, landing, ram, counters passed");
-
-

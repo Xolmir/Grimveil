@@ -1,6 +1,6 @@
 # Grimveil · Geliştirme listesi
 
-24 Aralık 2026 · 09.30 okul sunumu · Son çalışan sürüm 1.11
+24 Aralık 2026 · 09.30 okul sunumu · Sunum sürümü 1.12.1 · Yedek v1.11
 
 ## Mevcut temel
 
@@ -15,30 +15,36 @@
 Her aşamada önceki çalışan paketi koru. Önerilen kesim saati 08.00. Sonrasında yalnızca prova ve sunumu engelleyen hataların çözümü var.
 
 ### A1 · Hasar ve hareket
-- [ ] Lavın görünen kızgın yüzeyini ve ayak temasını aynı geometriden hesapla. Taş kenarda, üstteki boşlukta ve köşelerde hasar oluşmasın.
-- [ ] Ruh lavdan geçerken, ayrılma ve dönüş sırasında hasarın kaynağını ayrı ayrı sınayıp uçuşta zemin hasarını engelle.
-- [ ] Her isabette gerçek can kaybını, kısa darbe tepkisini ve can çubuğunda azalan parçayı göster. Sıfır hasarı isabet gibi gösterme.
-- [ ] Sağ üst duvarı ve diğer mimari sınırları oda görselleriyle eşleştir. Kahraman ve düşmanlar aynı yürünebilir alanı kullansın.
-- [ ] Dirilticiyi normal nişan, diriltme, saldırı sonrası ve köşede geri çekilme durumlarında dene. Büyücüler duvar içine kaçamasın.
-- [ ] Kaçış, ışın, artı saldırısı, tüm oda geçişleri ve rastgele yerleşimleri yeniden test et.
+- [x] Lavın görünen kızgın yüzeyini ve ayak temasını aynı geometriden hesapla. Taş kenarda, üstteki boşlukta ve köşelerde hasar oluşmasın.
+- [x] Ruh lavdan geçerken, ayrılma ve dönüş sırasında hasarın kaynağını ayrı ayrı sınayıp uçuşta zemin hasarını engelle.
+- [x] Her isabette gerçek can kaybını, kısa darbe tepkisini ve can çubuğunda azalan parçayı göster. Sıfır hasarı isabet gibi gösterme.
+- [x] Sağ üst duvarı ve diğer mimari sınırları oda görselleriyle eşleştir. Kahraman ve düşmanlar aynı yürünebilir alanı kullansın.
+- [x] Dirilticiyi normal nişan, diriltme, saldırı sonrası ve köşede geri çekilme durumlarında dene. Büyücüler duvar içine kaçamasın.
+- [x] Kaçış, ışın, artı saldırısı, tüm oda geçişleri ve rastgele yerleşimleri yeniden test et.
 
 ### A2 · Ruhun görsel kimliği
-- [ ] Can kaybıyla omuzları düşür, atkıyı yıprat, zırh parçalarını kır. İyileşmeyle yaraları geri al.
-- [ ] Ruh çubuğu doldukça zırh aralarındaki ışık ve titreşim artsın. Can ve ruh birbirinden bağımsız okunabilsin.
-- [ ] Kalp ve baş üstü kırmızı karoları kaldır. Özgün kırık mühür, göğüsten ayrılan ışık ve eksilen zincir halkaları kullan.
+- [x] Can kaybıyla omuzları düşür, atkıyı yıprat, zırh parçalarını kır. İyileşmeyle yaraları geri al.
+- [x] Ruh çubuğu doldukça zırh aralarındaki ışık ve titreşim artsın. Can ve ruh birbirinden bağımsız okunabilsin.
+- [x] Kalp ve baş üstü kırmızı karoları kaldır. Özgün kırık mühür, göğüsten ayrılan ışık ve eksilen zincir halkaları kullan.
 - [ ] En az bir tam ölüm ve bir sıfır candan kurtuluşu telefonda göster.
 
 ### A3 · Oda, boss ve sonuç ekranı
-- [ ] Kemer yerine açık arazide devam eden bir yol, doğal geçiş ve hafif kar yağışı dene. Lav ve uçurumları çevrenin kırıklarıyla bütünleştir.
-- [ ] 2. oda bekçisine özgün siluet ve yönlü hücum, 3. oda hükümdarına farklı siluet ve alan kontrolü ver. Aynı tırpanın güçlü sürümü gibi görünmesinler.
-- [ ] Zafer ve yenilgide son oyun karesini koru. Yarı saydam koyu katmanda süre, kat, seviye, öldürülen düşman ve boss, verilen ve alınan hasar, iyileşme, ruh kullanımı, sıfır canda geçirilen süre, kurtuluşlar, seçilen güçler ve ölüm sebebini göster. Yeniden dene ve ana menü seçenekleri ekle.
-- [ ] Duraklatmadan da erişilebilen karakter görünümünü seviye göstergesine bağla. Can, hasar, saldırı aralığı, hız, hasar azaltma, ruh süresi ve her güçlendirmenin sayısal etkisini göster. İnceleme sırasında savaşı dondur.
+- [x] Kemer yerine açık arazide devam eden bir yol, doğal geçiş ve hafif kar yağışı dene. Lav ve uçurumları çevrenin kırıklarıyla bütünleştir.
+- [x] 2. oda bekçisine özgün siluet ve yönlü hücum, 3. oda hükümdarına farklı siluet ve alan kontrolü ver. Aynı tırpanın güçlü sürümü gibi görünmesinler.
+- [x] Zafer ve yenilgide son oyun karesini koru. Yarı saydam koyu katmanda süre, kat, seviye, öldürülen düşman ve boss, verilen ve alınan hasar, iyileşme, ruh kullanımı, sıfır canda geçirilen süre, kurtuluşlar, seçilen güçler ve ölüm sebebini göster. Yeniden dene ve ana menü seçenekleri ekle.
+- [x] Duraklatmadan da erişilebilen karakter görünümünü seviye göstergesine bağla. Can, hasar, saldırı aralığı, hız, hasar azaltma, ruh süresi ve her güçlendirmenin sayısal etkisini göster. İnceleme sırasında savaşı dondur.
 
 ### A4 · Sunum provası
-- [ ] Ana menüye ayarlar ve emeği geçenler ekle. Tercih edilen yapımcı adını teyit et. İlham kaynaklarını, kullanılan yapay zekâ araçlarını ve varlık lisanslarını ayır.
-- [ ] Hikâyeyi yeniden oynatma ile tüm kayıtları silmeyi ayrı tut. Veri silme açık onay istesin.
+- [x] Ana menüye ayarlar ve emeği geçenler ekle. Yapımcı için yerel Git adı Xolmir kullanıldı. İlham kaynaklarını, kullanılan yapay zekâ araçlarını ve varlık lisanslarını ayır.
+- [ ] B3 ile birlikte hikâyeyi yeniden oynatma ile tüm kayıtları silmeyi ayrı tut. Veri silme açık onay istesin.
 - [ ] Sunumdan önce yeni özellikleri durdur. Telefonda üç odalı tur, ses, duraklatma, arka plandan dönüş, performans, ölme ve tekrar başlatmayı dene. İmzalı APK, kaynak ve sunum notlarını eşleştir.
-- [ ] Süre daralırsa son doğrulanmış üç odalı paketi kullan. Genişlemeyi sunumun ön koşulu yapma.
+- [x] Süre daralırsa son doğrulanmış üç odalı paketi kullan. Genişlemeyi sunumun ön koşulu yapma.
+
+### Prova kaydı
+
+- 750 yerleşim ve 30, 60, 120 FPS senaryoları geçti. Uçuşta lav, iniş, kalkan hücumu, sıfır candan kurtulma ve süre dolunca ölüm otomatik olarak sınandı.
+- OPPO A74 üzerinde 1.12 ile üç kat, karakter ekranı, ruh bağı ve zafer istatistikleri görüldü. 1.12.1 zemin çizimini önbelleğe alır ve lav dokusunu yeniler.
+- Ayarlar sayfası yalnız ses tercihini kaydeder. Hikâye ve kalıcı oyun kayıtları B3 kapsamındadır.
 
 ## Rota B · 20 katlık tam oyun
 

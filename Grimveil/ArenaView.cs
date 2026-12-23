@@ -6,11 +6,17 @@ namespace Grimveil;
 
 public partial class ArenaView : Android.Views.View
 {
+    static readonly Dictionary<string,G.Color> palette=new();
+    static G.Color Tint(string hex)
+    {
+        if(!palette.TryGetValue(hex,out var color))palette[hex]=color=G.Color.ParseColor(hex);
+        return color;
+    }
     readonly Dictionary<string,G.Bitmap> art = new();
     readonly G.Paint ink = new() { AntiAlias=true, TextAlign=G.Paint.Align.Center };
     readonly G.Paint pixels = new() { FilterBitmap=false };
     readonly G.RectF box = new();
-    readonly G.ColorFilter ghost = new G.PorterDuffColorFilter(G.Color.ParseColor("#adffeb"),G.PorterDuff.Mode.SrcAtop!);
+    readonly G.ColorFilter ghost = new G.PorterDuffColorFilter(Tint("#adffeb"),G.PorterDuff.Mode.SrcAtop!);
     readonly Stopwatch clock = Stopwatch.StartNew();
     Battle game = new();
     Vector2 origin;
@@ -32,12 +38,12 @@ public partial class ArenaView : Android.Views.View
 
     void Bar(float x,float y,float w,float h,string color)
     {
-        ink.Color=G.Color.ParseColor(color);
+        ink.Color=Tint(color);
         c.DrawRect(x,y,x+w,y+h,ink);
     }
     void Text(string s,float y,float size,string color=bone,float x=180)
     {
-        ink.Color=G.Color.ParseColor(color);
+        ink.Color=Tint(color);
         ink.TextSize=size;
         ink.FakeBoldText=true;
         c.DrawText(s,x,y,ink);
@@ -53,7 +59,7 @@ public partial class ArenaView : Android.Views.View
     protected override void OnDraw(G.Canvas canvas)
     {
         c=canvas;
-        c.DrawColor(G.Color.ParseColor(dark));
+        c.DrawColor(Tint(dark));
         scale=Math.Min(Width/360f,Height/640f);
         top=(Height-scale*640)/2;
         left=(Width-scale*360)/2;
@@ -126,7 +132,7 @@ public partial class ArenaView : Android.Views.View
     {
         var src=frames[id];
         float h=width*src.Height()/src.Width();
-        ink.Color=G.Color.ParseColor("#80090810");
+        ink.Color=Tint("#80090810");
         c.DrawOval(x-width*.31f,y+h*.4f,x+width*.31f,y+h*.54f,ink);
         c.Save();
         c.Translate(x,y);
@@ -362,7 +368,7 @@ public partial class ArenaView : Android.Views.View
     {
         float radius=108+5*MathF.Sin(game.Time*6);
         Bar(0,-edge,360,640+2*edge,"#b9070412");
-        ink.Color=G.Color.ParseColor("#43459a98");
+        ink.Color=Tint("#43459a98");
         c.DrawCircle(x,y,radius,ink);
         c.DrawCircle(x,y,radius*.53f,ink);
     }
@@ -386,7 +392,7 @@ public partial class ArenaView : Android.Views.View
             ink.StrokeWidth=1;
             ink.Color=G.Color.Argb((int)(117+70*MathF.Sin(i+game.Time*14)),140,252,242);
             c.DrawLine(-7,0,7,0,ink);
-            ink.Color=G.Color.ParseColor(broken?"#dd7565":jade);
+            ink.Color=Tint(broken?"#dd7565":jade);
             ink.StrokeWidth=1.7f;
             float h=i%2==0?3:1.7f;
             box.Set(-6,-h,6,h);
@@ -410,7 +416,7 @@ public partial class ArenaView : Android.Views.View
         {
             var body=g.Body;
             if(g.CanReturn){
-                ink.Color=G.Color.ParseColor("#77a7ffde");
+                ink.Color=Tint("#77a7ffde");
                 c.DrawCircle(body.X,body.Y,37+5*MathF.Sin(g.Time*7),ink);
                 Text("◆",body.Y-35,15,jade,body.X);
             }
@@ -430,7 +436,7 @@ public partial class ArenaView : Android.Views.View
             int frame=row+(moving?(int)(g.Time*10)%4:0);
             if(g.Slash>0)frame=g.Slash>.18f?12:13;
             float bob=moving?2*MathF.Sin(g.Time*15):2.7f*MathF.Sin(g.Time*3.8f);
-            ink.Color=G.Color.ParseColor("#850a0911");
+            ink.Color=Tint("#850a0911");
             c.DrawOval(a-25,b+26,a+25,b+34,ink);
             Wounded(frame,a,b+bob);
         }
@@ -517,7 +523,7 @@ public partial class ArenaView : Android.Views.View
     readonly G.Rect[] terrain=[new(387,12,1517,265),new(364,300,1535,540)];
     void RayLine(Vector2 start,Vector2 end,float width,string color)
     {
-        ink.Color=G.Color.ParseColor(color);
+        ink.Color=Tint(color);
         ink.StrokeWidth=width;
         c.DrawLine(start.X,start.Y,end.X,end.Y,ink);
         ink.StrokeWidth=1;
@@ -533,7 +539,7 @@ public partial class ArenaView : Android.Views.View
             float x=e.Pos.X,y=e.Pos.Y;
             if(e.Windup>0)
             {
-                ink.Color=G.Color.ParseColor("#61f34521");
+                ink.Color=Tint("#61f34521");
                 if(e.CastingBeam)
                 {
                     float charge=1-e.Windup/Enemy.ChargeTime;
@@ -543,19 +549,19 @@ public partial class ArenaView : Android.Views.View
                 }
                 else if(e.Caster)
                 {
-                    ink.Color=G.Color.ParseColor(e.Reviving?"#7398ff98":"#779269ff");
+                    ink.Color=Tint(e.Reviving?"#7398ff98":"#779269ff");
                     ink.StrokeWidth=2;
                     c.DrawLine(x,y,e.Aim.X,e.Aim.Y,ink);
                     c.DrawCircle(e.Aim.X,e.Aim.Y,31,ink);
                     ink.SetStyle(G.Paint.Style.Stroke!);
-                    ink.Color=G.Color.ParseColor(e.Reviving?jade:"#ead5ff");
+                    ink.Color=Tint(e.Reviving?jade:"#ead5ff");
                     c.DrawCircle(e.Aim.X,e.Aim.Y,31*e.Windup/(e.Reviving?1.45f:1.12f),ink);
                     ink.SetStyle(G.Paint.Style.Fill!);
                 }
                 else if(e.Rush)
                 {
                     RayLine(e.DashStart,e.DashEnd,46,"#92ce4321");
-                    ink.Color=G.Color.ParseColor("#92ce4321");
+                    ink.Color=Tint("#92ce4321");
                     c.DrawCircle(e.DashEnd.X,e.DashEnd.Y,22,ink);
                     c.DrawCircle(x,y,22,ink);
                     RayLine(e.DashStart,Vector2.Lerp(e.DashStart,e.DashEnd,1-e.Windup/e.Warning),4,bone);
@@ -576,9 +582,9 @@ public partial class ArenaView : Android.Views.View
                 c.DrawCircle(e.Aim.X,e.Aim.Y,radius,ink);
                 ink.SetStyle(G.Paint.Style.Stroke!);
                 ink.StrokeWidth=2;
-                ink.Color=G.Color.ParseColor("#ff7351");
+                ink.Color=Tint("#ff7351");
                 c.DrawCircle(e.Aim.X,e.Aim.Y,radius,ink);
-                ink.Color=G.Color.ParseColor("#ffebc9");
+                ink.Color=Tint("#ffebc9");
                 c.DrawCircle(e.Aim.X,e.Aim.Y,radius*Math.Clamp(e.Windup/e.Warning,0,1),ink);
                 ink.SetStyle(G.Paint.Style.Fill!);
             }
@@ -609,9 +615,9 @@ public partial class ArenaView : Android.Views.View
                 float charge=1-e.Windup/Enemy.ChargeTime;
                 int sign=e.Aim.X>=x?1:-1;
                 var tip=e.Windup>e.Warning*.64f?new Vector2(x+sign*28,y-17):new Vector2(x+sign*12,y-39);
-                ink.Color=G.Color.ParseColor(e.Necro?"#bb4cec88":"#b69153fa");
+                ink.Color=Tint(e.Necro?"#bb4cec88":"#b69153fa");
                 c.DrawCircle(tip.X,tip.Y,4+charge*8,ink);
-                ink.Color=G.Color.ParseColor("#fff4dd");
+                ink.Color=Tint("#fff4dd");
                 c.DrawCircle(tip.X,tip.Y,1+charge*4,ink);
             }
             if(e.Elite){
@@ -638,16 +644,16 @@ public partial class ArenaView : Android.Views.View
         }
         if(g.Enemies.Any(e=>e.Cross && e.Windup>0))
         {
-            ink.Color=G.Color.ParseColor("#15101a");
+            ink.Color=Tint("#15101a");
             c.DrawCircle(a,b,5,ink);
-            ink.Color=G.Color.ParseColor(g.Enemies.Any(e=>e.Cross && e.Windup>0 && e.InCross(g.Hero))?"#ff6548":jade);
+            ink.Color=Tint(g.Enemies.Any(e=>e.Cross && e.Windup>0 && e.InCross(g.Hero))?"#ff6548":jade);
             c.DrawCircle(a,b,3,ink);
         }
         if(g.Slash>0 && transition<=0)
         {
             float angle=MathF.Atan2(g.Strike.Y,g.Strike.X)*57.296f;
             float r=(g.Active?100:65)*(1-g.Slash);
-            ink.Color=G.Color.ParseColor(g.Active?jade:bone);
+            ink.Color=Tint(g.Active?jade:bone);
             ink.SetStyle(G.Paint.Style.Stroke!);
             ink.StrokeWidth=g.Active?7:4;
             box.Set(a-r,b-r,a+r,b+r);
@@ -662,7 +668,7 @@ public partial class ArenaView : Android.Views.View
         }
         if(g.Hurt>0) Bar(0,-edge,360,640+edge*2,"#33ff4433");
         Vector2 pad=touching?origin:new Vector2(54,580+edge);
-        ink.Color=G.Color.ParseColor("#60ede2c7");
+        ink.Color=Tint("#60ede2c7");
         ink.SetStyle(G.Paint.Style.Stroke!);
         ink.StrokeWidth=1.5f;
         c.DrawCircle(pad.X,pad.Y,32,ink);

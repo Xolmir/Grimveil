@@ -75,7 +75,7 @@ public partial class ArenaView
     {
         if(page==2)
         {
-            Panel("Emeği geçenler","GRIMVEIL   /   1.12");
+            Panel("Emeği geçenler","GRIMVEIL   /   1.12.1");
             Text("Tasarım ve proje",164,13,gold);
             Heading("Xolmir",195,22);
             Text("İlham kaynakları",236,13,gold);
@@ -90,7 +90,7 @@ public partial class ArenaView
         }
         else if(page==1)
         {
-            Panel("Ayarlar","GRIMVEIL   /   1.12");
+            Panel("Ayarlar","GRIMVEIL   /   1.12.1");
             ActionLabel(audio.Muted?"Ses kapalı":"Ses açık",201);
             ActionLabel("Rehberi Aç",281);
             Text("Tercihler bu cihazda saklanır.",351,13);
