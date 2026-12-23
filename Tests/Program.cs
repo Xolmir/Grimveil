@@ -15,7 +15,7 @@ b0.Hit(20);
 Check(b0.Phase==Phase.Defeat && !b0.Active);
 var lava=Start();
 Vector2 Center(Battle.Tile t)=>new(t.X+t.W/2,t.Y+t.H/2);
-lava.Hero=Center(lava.Tiles.First(t=>t.Kind=='L'))-new Vector2(0,30);
+lava.Hero=Center(lava.Tiles.First(t=>t.Kind=='L'));
 lava.Step(.01f);
 Check(lava.Health==92 && lava.Resolve==0);
 Check(lava.Blocked(Center(lava.Tiles.First(t=>t.Kind=='B')),true));
@@ -92,7 +92,7 @@ Check(!cross.InCross(new(200,360)) && !cross.InCross(new(196,356)) && cross.InCr
 var gate=Start();
 gate.Kills=4;
 gate.Direction=-Vector2.UnitY;
-for(int i=0;i<80;i++)gate.Step(1f/60);
+for(int i=0;i<100;i++)gate.Step(1f/60);
 Check(gate.Phase==Phase.Choice && gate.Room==1);
 var time=gate.Time;
 gate.Step(1);
@@ -236,7 +236,7 @@ for(int seed=0;seed<250;seed++)
         world.Room=room;
         layouts.Add(string.Join(";",world.Tiles.Select(t=>t.ToString())));
         bool Solid(Vector2 pos)=>world.Blocked(pos) || world.Tiles.Any(t=>t.Kind=='L' &&
-            Math.Abs(pos.X-t.X-t.W*.5f)<t.W*.5f+6 && Math.Abs(pos.Y+30-t.Y-t.H*.5f)<t.H*.5f+5);
+            t.Burns(pos+new Vector2(0,30)));
         // Her iki yan yol, orta koridor ve doğuş noktaları hasarsız geçilebilir.
         for(int y=155;y<600;y+=5)
             foreach(int x in new[]{30,180,330})Check(!Solid(new(x,y)));
@@ -260,4 +260,40 @@ var beamTest=new Enemy(new(56,344),false){Mage=true};
 beamTest.BeginBeam(new(180,330));
 Check(beamTest.InBeam(new(180,344)) && !beamTest.InBeam(new(180,346)));
 Console.WriteLine("750 layouts, corridors, spawn points, extended area and beam width passed");
+
+foreach(int fps in new[]{30,60,120})
+{
+    var g=Start();
+    var vent=g.Tiles.First(t=>t.Kind=='L');
+    var contact=Center(vent);
+    g.Hero=contact-new Vector2(0,30);
+    g.Step(1f/fps);
+    Check(g.Health==100 && !g.OnLava(vent));
+    g.Hero=contact;
+    g.Step(1f/fps);
+    Check(g.Health==92 && g.LastLoss==8 && g.DamageTaken==8 && g.Source=="Lav");
+    g.Remaining=2;
+    g.Body=new(180,330);
+    g.Kills=g.Goal;
+    for(int i=0;i<fps*3;i++)g.Step(1f/fps);
+    Check(g.Health==92 && !g.Active && g.Hero==g.Body);
+    var ram=Start();
+    var foe=new Enemy(new(180,210),true);
+    ram.Enemies.Add(foe);
+    ram.Step(1f/fps);
+    Check(foe.Rush && foe.Windup>0 && foe.DashEnd.Y>330);
+    for(int i=0;i<fps*1.4;i++)ram.Step(1f/fps);
+    Check(foe.Pos==foe.DashEnd && ram.DamageTaken>0 && foe.Recovery>0);
+    var soul=Start();
+    soul.Enemies.Add(new(new(40,200),false));
+    soul.Resolve=99;
+    soul.Hit(14);
+    soul.Hit(2000);
+    soul.Step(.1f);
+    soul.Potion=soul.Hero;
+    soul.Step(.1f);
+    Check(soul.DamageTaken==100 && soul.Souls==1 && soul.Rescues==1 && soul.Healing==30 && soul.ZeroTime>=.19f);
+}
+Console.WriteLine("Lava edge, flight, landing, ram, counters passed");
+
 

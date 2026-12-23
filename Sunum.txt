@@ -1,25 +1,25 @@
-GRIMVEIL 1.11  /  Okul sunumu
+GRIMVEIL 1.12  /  Okul sunumu
 
 Yeni Oyun düğmesine dokun. Parmağını sürükleyerek hareket et. Kılıç yakın menzilde otomatik vurur.
 İç halka kapanmadan kırmızı alanı terk et. Sağ üstteki iki çizgi oyunu duraklatır. Devam Et ile dön. Ses tercihi kaydedilir. Her yeni turda engellerin yerleşimi değişir.
 
-I  YIKILMIŞ AVLU
+I  KÜL GEÇİDİ
 Üç keşişi ve mor büyücüyü yen. İki büyücü de şarj sırasında nişan alır. Çizgi parlayıp sabitlenince yana kaç. Yarım saniye sonra tek ışın gelir. Atışın ardından iki saniye yeni ışın hazırlamazlar. Yaklaşırsan geri çekilirler. Şövalye daha hızlıdır. Taşlar yolu kapatır. Karanlık boşluklardan sadece ruh geçer.
-Lav bedene her 0,9 saniyede 8 temel hasar verir. Kemer aydınlanınca yukarı doğru yürü.
+Lav bedene her 0,9 saniyede 8 temel hasar verir. Kuzey yolu aydınlanınca yukarı doğru yürü.
 Odalar arasında can ve ruh birikimi korunur. Yerdeki şişeyi önce al.
 
 II  AY MEZARLIĞI
-Yeşil diriltici bir keşişi bir kez kaldırabilir. Onları yenince taçlı bekçi gelir. Çubuk dolduğunda beden düşer.
+Yeşil diriltici bir keşişi bir kez kaldırabilir. Onları yenince Buz Bekçisi gelir. Kırmızı şeritten yana kaç, hücum bitince yaklaş. Çubuk dolduğunda beden düşer.
 Ruh hâlinde savaşı kazanırsan önce şişeni al, sonra parlayan bedene dokun.
-Canın sıfırsa süre dolmadan iyileşmen gerekir. Dönüşten sonra kemer açılır.
+Canın sıfırsa süre dolmadan iyileşmen gerekir. Dönüşten sonra yol açılır.
 
-III  TAHT ODASI
+III  KIZIL ZİRVE
 Kızıl hükümdarın artı biçimindeki saldırısından çapraz yönde kaç. Merkezindeki nokta turkuazsa güvendesin.
-Yarı cana inince tahtına çekilir. Ortadaki boşluğun yanından geçip ona yaklaş.
+Yarı cana inince zirveye çekilir. Orta yoldan yaklaş.
 
 DENEYİM VE YÜKSELTMELER
 Her 100 deneyimde seviye artar ve temel hasara 1 eklenir. Dirilen keşiş ikinci kez deneyim vermez.
-İlk iki kemerde oyun durur. Bir saldırı, bir savunma ve bir ruh seçeneği sunulur.
+İlk iki çıkışta oyun durur. Bir saldırı, bir savunma ve bir ruh seçeneği sunulur.
 Bilenmiş Çelik temel hasarı 19 yapar. Atik Bilek saldırı aralığını %20 kısaltır.
 İkinci Kalp 25 azami can ve 25 can verir. Demir Post hasarı %25 azaltır.
 Kum Saati ruh süresini 13 saniyeye uzatır. Kor dolum hızını %35 artırır.
@@ -32,17 +32,18 @@ Darbeler, savunma öncesi hasarın %85'i kadar puan ekler. Ölümcül vuruş dö
 Çubuk doldukça vuruş 15’ten 30’a yükselir, hasar azaltma %90’a ulaşır.
 Tam dolunca 10 saniye ruh hâline geçersin. Zincir son saniyelerde kopmaya başlar.
 
+GÖSTERİM
+Sv göstergesine dokun. Karakter değerlerini ve güçlerini incelerken oyun durur.
+Darbede saldırı kaynağı ve gerçek can kaybı görünür. Çatlaklar sağlığı, ışık ruh gücünü gösterir.
+Ruh uçarken lavdan zarar görmez. Bedene dönünce yeniden zemine dikkat et.
+Sonuç ekranında gerçek hasar, iyileşme, ruh ve kurtulma istatistikleri yer alır.
+Ayarlar yalnız ses tercihini saklar. Bu sürüm üç katlık bir okul demosudur.
+
 KAYNAK
 Visual Studio ile Grimveil.sln dosyasını aç.
-Battle.cs savaş, engeller ve odalar. ArenaView.cs çizim ve dokunma. AudioBank.cs sesler.
+Battle.cs savaş, engeller ve odalar. ArenaView.cs çizim ve dokunma. Landscape.cs arazi ve karakterler. Panels.cs menüler ve istatistikler. AudioBank.cs sesler.
 .NET 11 ve MAUI Android ile dotnet build Grimveil/Grimveil.csproj
 Oyun mantığı testleri için dotnet run --project Tests
 
 Şişe çizimi 0x72 DungeonTileset II v1.11 (CC0) https://0x72.itch.io/dungeontileset-ii
 Karakter ve ortam görselleri bu proje için yapay zekâ ile üretildi. Sesler sentezlendi.
-
-
-
-
-
-

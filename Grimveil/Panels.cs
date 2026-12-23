@@ -1,0 +1,139 @@
+using System.Numerics;
+using G = Android.Graphics;
+namespace Grimveil;
+public partial class ArenaView
+{
+    int page;
+    bool sheet,fromPause;
+    const string gold="#dcb17f";
+    void Panel(string title,string subtitle)
+    {
+        Bar(0,-edge,360,640+edge*2,"#81050a11");
+        Bar(17,39,326,456,"#bb090f19");
+        Bar(40,39,280,1,"#997e6244");
+        Heading(title,81,25);
+        Text(subtitle,109,12,jade);
+        Bar(37,124,286,1,"#846853");
+    }
+    void Pair(string key,string value,float y)
+    {
+        ink.TextAlign=G.Paint.Align.Left;
+        Text(key,y,13,"#d6d0c9",38);
+        ink.TextAlign=G.Paint.Align.Right;
+        Text(value,y,14,bone,322);
+        ink.TextAlign=G.Paint.Align.Center;
+    }
+    void Powers(bool detail)
+    {
+        Bar(37,372,286,1,"#846853");
+        Text("YADİGÂRLAR VE GÜÇLER",395,10,gold);
+        if(game.Gifts.Count==0)Text("Henüz bir güç seçilmedi",437,13);
+        for(int i=0;i<game.Gifts.Count;i++)
+        {
+            int n=(int)game.Gifts[i];
+            float y=422+40*i;
+            Rune(game.Gifts[i],40,y-9,2.2f);
+            ink.TextAlign=G.Paint.Align.Left;
+            Text(giftNames[n],y,14,jade,71);
+            if(detail)Text(giftEffects[n],y+15,11,bone,71);
+            ink.TextAlign=G.Paint.Align.Center;
+        }
+    }
+    void Character()
+    {
+        var g=game;
+        Panel(g.Active?"Son Direniş":"Muhafız",$"Seviye {g.Level}   ·   {g.XP} / 100 deneyim");
+        Pair("Can",$"{g.Health} / {g.MaxHealth}",151);
+        Pair("Vuruş hasarı",$"{g.Damage}",182);
+        Pair("Saldırı aralığı",$"{g.Delay:0.00} sn",213);
+        Pair("Hareket hızı",$"{g.Speed} birim/sn",244);
+        Pair("Hasar azaltma",$"%{100*g.Reduction:0.#}",275);
+        Pair("Ruh süresi",$"{g.Duration} sn",306);
+        Pair(g.Active?"Kalan süre":"Ruh birikimi",g.Active?$"{g.Remaining:0.0} sn":$"%{g.Resolve:0}",337);
+        Powers(true);
+        ActionLabel(fromPause?"Geri":"Savaşa Dön",550);
+    }
+    void Report()
+    {
+        var g=game;
+        bool win=g.Phase==Phase.Victory;
+        Panel(win?"Zirveye ulaştın":"Yolculuk sona erdi",
+            $"Kat {g.Room} / 3   ·   Seviye {g.Level}   ·   {(int)g.Time/60:00}:{(int)g.Time%60:00}");
+        Pair("Düşman  /  Boss",$"{g.Defeated-g.Bosses}  /  {g.Bosses}",150);
+        Pair("Verilen hasar",g.DamageDone.ToString(),179);
+        Pair("Alınan hasar",g.DamageTaken.ToString(),208);
+        Pair("İyileşme",$"+{g.Healing}",237);
+        Pair("Ruh ayrılması",g.Souls.ToString(),266);
+        Pair("Sıfır canda geçen süre",$"{g.ZeroTime:0.0} sn",295);
+        Pair("Ölümden dönüş",g.Rescues.ToString(),324);
+        Pair(win?"Kalan can":"Ölüm sebebi",win?$"{g.Health} / {g.MaxHealth}":g.Cause,353);
+        Powers(false);
+        ActionLabel("Yeniden Dene",534);
+        Text("Ana Menü",599,16);
+    }
+    void MenuPage()
+    {
+        if(page==2)
+        {
+            Panel("Emeği geçenler","GRIMVEIL   /   1.12");
+            Text("Tasarım ve proje",164,13,gold);
+            Heading("Xolmir",195,22);
+            Text("İlham kaynakları",236,13,gold);
+            Text("The Binding of Isaac   ·   Undertale",260,14);
+            Text("Risk of Rain 2   ·   Archero",282,14);
+            Text("Yapay zekâ desteği",324,13,gold);
+            Text("Kod ve testler   ·   OpenAI Codex",349,13);
+            Text("Karakter ve çevre   ·   OpenAI ImageGen",371,13);
+            Text("Görsel lisansı",411,13,gold);
+            Text("Şişe   ·   0x72 DungeonTileset II   ·   CC0",439,13);
+            Text("Ses efektleri sentezlendi.",462,12,jade);
+        }
+        else if(page==1)
+        {
+            Panel("Ayarlar","GRIMVEIL   /   1.12");
+            ActionLabel(audio.Muted?"Ses kapalı":"Ses açık",201);
+            ActionLabel("Rehberi Aç",281);
+            Text("Tercihler bu cihazda saklanır.",351,13);
+            Text("Tercihleri sıfırla",424,15,"#ff9986");
+        }
+        else
+        {
+            Panel("Tercihleri sıfırla","Onay gerekli");
+            Text("Kayıtlı ses ayarın silinecek.",228,15);
+            Text("Ses yeniden açılacak.",252,14);
+            ActionLabel("Sıfırla",350);
+        }
+        ActionLabel(page==3?"İptal":"Geri",554);
+    }
+    void PageTap(Vector2 p)
+    {
+        if(p.Y>519)page=page==3?1:0;
+        else if(page==1)
+        {
+            if(Math.Abs(p.Y-201)<28)ToggleSound();
+            else if(Math.Abs(p.Y-281)<28){guide=true;page=0;}
+            else if(Math.Abs(p.Y-419)<25)page=3;
+        }
+        else if(page==3 && Math.Abs(p.Y-350)<24 && Math.Abs(p.X-180)<116)
+        {
+            Preferences.Default.Remove("muted");
+            audio.Muted=false;
+            page=1;
+        }
+        Invalidate();
+    }
+    public override void OnWindowFocusChanged(bool hasWindowFocus)
+    {
+        base.OnWindowFocusChanged(hasWindowFocus);
+        if(!hasWindowFocus && game.Phase==Phase.Fight)
+        {
+            paused=true;
+            if(sheet)fromPause=true;
+            touching=false;
+            game.Direction=Vector2.Zero;
+            audio.Stop();
+            Invalidate();
+        }
+        clock.Restart();
+    }
+}
