@@ -48,11 +48,25 @@ Her aşamada önceki çalışan paketi koru. Önerilen kesim saati 08.00. Sonras
 
 ## Rota B · 20 katlık tam oyun
 
+Önerilen sıra B0 → B1 → B2 → B3 → B4. Bu bölüm taslak plandır. Mevcut üç katlık sunum sürümü v1.12.1 etiketiyle korunur.
+
+### B0 · Savaş animasyonları ve ses
+- [ ] İki bossun ikişer pozunu genişlet. Her birine bekleme, hareket, hazırlık, vuruş, toparlanma, hasar ve ölüm için ayrı hareketler hazırla. Küçük darbeler saldırıyı veya kilitlenmiş hedefi bozmasın.
+- [ ] Buz Bekçisi hücumdan önce kalkanı indirsin, kar savurarak kayıp frenlesin. İsabette kalkan sekip buz parçaları düşsün. Ölümde diz çöküp kalkanı bıraksın.
+- [ ] Kızıl Hükümdar büyü sırasında halkayı döndürsün. Darbede pelerini savrulsun. İkinci fazda tacı çatlasın. Ölümde taç düşüp pelerin çöksün.
+- [ ] Şövalye, ruh, keşiş, iki büyücü ve iki boss için hazırlık, saldırı, alınan darbe ve ölüm seslerini tek tek dinle. Yeşil diriltmeye ayrı işaret ver. Boşa savuruşla isabeti ayır.
+- [ ] Seslerin yüklenme ve çalma sonuçlarını denetle. Son darbede kılıç, ölüm ve seviye seslerinin birbirini bastırmasını önle. Saldırı uyarısını koru.
+- [ ] Cihazda ilk saldırı, üst üste darbeler, aynı anda ölüm ve seviye atlama, sessize alma ve arka plandan dönüşü sına. İki bossu ses ve hareketlerinden ayırt edebil. Aynı sahnede kare sürelerini önceki sürümle karşılaştır.
+
 ### B1 · Tur başlangıcı ve ödüller
 - [ ] Ana menüden karakter, ardından başlangıç yadigârı seçimi. Karakterlere farklı pasifler ve ruh yetenekleri ver.
 - [ ] Judas’ın Bedeli, Kırık Taç, Vampirin Dişi ve diğer yadigârları dengeli kombinasyonlarla ekle.
 - [ ] Seviye atlayınca seçim hakkı kazan. Güvenli anda rastgele üç güç sun. Ödül havuzunu genişlet.
 - [ ] Bosslar bazen can, bazen güçlendirme düşürsün. Son Direniş sırasında ödülü toplamak için zaman kalsın.
+
+- [ ] İlk öneri iki karakter. Muhafız yakın dövüş ve zincirle alan kontrolünde, Kül Avcısı menzilli saldırı ve ruh atılımında öne çıksın. Seçim ekranında hareketli önizleme, silah, temel değerler ve ruh yeteneği göster.
+- [ ] Birikmiş seçim haklarını oda temizlenip bedene dönünce sırayla kullan. Seviye alınmadıysa zorunlu seçim çıkarma. Aynı üçlüde tekrar olmasın. Sv ekranında değişen değerleri göster.
+- [ ] Diriltilen düşman tekrar deneyim vermesin. Can düşmeyen boss turunda sıfır candaki ruh yerdeki şişeyi arayabilsin. Ödül menüsü ruhun kontrolünü almasın.
 
 ### B2 · Bölgeler ve düşmanlar
 - [ ] Önerilen düzen 4 bölge × 5 kat. Yıkılmış Avlu, Kar Geçidi, Kül Ovası ve Sessiz Zirve. 5, 10, 15 ve 20. katlarda farklı bosslar.
@@ -60,9 +74,16 @@ Her aşamada önceki çalışan paketi koru. Önerilen kesim saati 08.00. Sonras
 - [ ] Elitlere okunabilir özel yetenekler, her türe özgü ölüm sesi, diriltmeye ayrı ses ve efekt, eksik yön ve hareket kareleri ekle.
 - [ ] Boss başına farklı siluet, en az iki ayırt edilebilir saldırı ve karşı saldırı fırsatı tasarla.
 
+- [ ] Önce 1–5. katları tam oynanır hâle getir. Her beşlide bölgeyi tanıt, düşmanları karıştır, elit ekle, riskli karşılaşma sun, boss ile bitir.
+- [ ] Boss önerileri sırasıyla zincirle çeken Kapı Celladı, hücum eden Buz Bekçisi, lav yolları açan Kül Dokumacısı ve son mührü koruyan Kızıl Hükümdar. Her zafer bir mührü kırsın.
+- [ ] Yerleşimde bölgeye uygun doğal engel kümeleri seç. Giriş, çıkış ve ödüle hasarsız yürünebilen rota, büyücülere erişim ve boss saldırılarından kaçış alanı doğrulansın.
+
 ### B3 · Hikâye, kayıtlar ve anıtlar
 - [ ] Hikâye önerisinde vadinin ölüleri zirvedeki çana zincirlenmiştir. Şövalye kendi ruhunu bedenden ayırabilen son muhafızdır. Dört mührü kırmak için yükselir. 20. katta zinciri koparıp vadiyi özgür bırakır. Son anıt ve yeni bir başlangıç yadigârı açılır.
 - [ ] İlk açılışta menüden önce kısa giriş göster. Geçme, tekrar izleme ve finali yeniden oynatma sun. Girişin izlendiğini ve finalin tamamlandığını ayrı ayrı kaydet.
 - [ ] Beş anıt için önerilen hedefler 50 düşman yenmek, sıfır candan kurtulmak, bir bossu hasarsız yenmek, beş diriltmeyi engellemek ve 20. katı tamamlamak.
 - [ ] Görev sayaçları, açılan anıtlar, en iyi süre ve ulaşılan kat uygulama kapanınca korunsun. Öğretmen için hikâye sıfırlama ilerlemeyi silmesin.
 
+### B4 · Tam tur provası
+- [ ] İki karakterle 20 katı baştan sona oyna. Başarısız turda geçici güçlerin silindiğini, anıtların korunduğunu ve yeniden açılışta girişin tekrarlanmadığını doğrula.
+- [ ] Seslerin ayırt edilebilirliğini, yoğun efektlerde kare sürelerini ve uzun turda bellek kullanımını telefonda ölç. Hikâyeyi yeniden oynatmayı ve onaylı kayıt temizlemeyi deneme kaydında ayrı ayrı sına.
