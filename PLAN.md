@@ -1,6 +1,6 @@
 # Grimveil · Geliştirme listesi
 
-24 Aralık 2026 · 09.30 okul sunumu · Telefondaki sürüm 1.15 · Bilgisayardaki sürüm 1.16
+24 Aralık 2026 · 09.30 okul sunumu · Telefondaki sürüm 1.16 · Bilgisayardaki sürüm 1.17
 
 ## Mevcut temel
 
@@ -81,10 +81,10 @@ Her aşamada önceki çalışan paketi koru. Önerilen kesim saati 08.00. Sonras
 - [ ] Son kat dengesini değerlendir. Otomatik turlar yüksek canla sonuçlandı.
 
 ### B3 · Hikâye, kayıtlar ve anıtlar
-- [ ] Hikâye önerisinde vadinin ölüleri zirvedeki çana zincirlenmiştir. Şövalye kendi ruhunu bedenden ayırabilen son muhafızdır. Dört mührü kırmak için yükselir. 20. katta zinciri koparıp vadiyi özgür bırakır. Son anıt ve yeni bir başlangıç yadigârı açılır.
-- [ ] İlk açılışta menüden önce kısa giriş göster. Geçme, tekrar izleme ve finali yeniden oynatma sun. Girişin izlendiğini ve finalin tamamlandığını ayrı ayrı kaydet.
-- [ ] Beş anıt için önerilen hedefler 50 düşman yenmek, sıfır candan kurtulmak, bir bossu hasarsız yenmek, beş diriltmeyi engellemek ve 20. katı tamamlamak.
-- [ ] Görev sayaçları, açılan anıtlar, en iyi süre ve ulaşılan kat uygulama kapanınca korunsun. Öğretmen için hikâye sıfırlama ilerlemeyi silmesin.
+- [x] Üç giriş ve üç final karesi. Geçme, tekrar izleme ve giriş kaydını ayrı sıfırlama.
+- [x] Beş kalıcı anıt, üç kilitli yadigâr, oyun içinde sıralı bildirimler. Hedefler Sunum.txt içinde.
+- [x] Son Çan kat ve süre rekorları, onaylı kayıt silme.
+- [x] Taş duvar çarpışması ve hendek üzerinden ok atışı. Yeni şişe, ayrıntılı ilham kaynakları ve geçmiş görsel kaydı.
 
 ### B4 · Tam tur provası
 - [ ] İki karakterle 20 katı baştan sona oyna. Başarısız turda geçici güçlerin silindiğini, anıtların korunduğunu ve yeniden açılışta girişin tekrarlanmadığını doğrula.

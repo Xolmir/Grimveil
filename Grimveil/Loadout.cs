@@ -50,6 +50,13 @@ public partial class ArenaView
                 bool on=(int)selectedRelic==i;
                 Bar(x,y,160,74,on?gold:"#5d5151");
                 Bar(x+1,y+1,158,72,on?"#20323a":"#121722");
+                if(!journal.Open((Relic)i))
+                {
+                    Text("KİLİTLİ",y+16,10,gold,x+80);
+                    Text(relicNames[i],y+38,14,bone,x+80);
+                    Text(Monuments.Goals[journal.Lock((Relic)i)].Task,y+59,9.6f,jade,x+80);
+                    continue;
+                }
                 if(i==0)Seal(x+80,y+24,1);
                 else Rune((Gift)(i switch{1=>2,2=>4,3=>8,4=>3,_=>5}),x+70,y+14,2.5f);
                 Text(relicNames[i],y+58,14,on?bone:"#ccbfb1",x+80);
@@ -74,7 +81,7 @@ public partial class ArenaView
         else if(page==5 && p.Y>=118 && p.Y<370 && p.X>=16 && p.X<344)
         {
             int i=(int)((p.Y-118)/84)*2+(p.X<180?0:1);
-            if((p.Y-118)%84<=74)selectedRelic=(Relic)i;
+            if((p.Y-118)%84<=74 && journal.Open((Relic)i))selectedRelic=(Relic)i;
         }
         audio.Play("chime");
         Invalidate();

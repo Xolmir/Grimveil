@@ -448,7 +448,7 @@ for(int seed=0;seed<250;seed++)
             var drop=g.DropPoint(Center(t));
             Check(!g.Blocked(drop) && !g.Tiles.Any(x=>x.Burns(drop+new Vector2(0,30))));
         }
-        foreach(var point in new Vector2[]{new(45,225),new(310,215),new(48,510),new(310,505),new(180,205)})
+        foreach(var point in new Vector2[]{new(45,225),new(310,215),new(48,535),new(310,535),new(180,205)})
             Check(!g.Blocked(point) && !g.Tiles.Any(t=>t.Burns(point+new Vector2(0,30))));
         for(int y=110;y<=600;y+=4)
             Check(!g.Blocked(new(180,y)) && !g.Tiles.Any(t=>t.Burns(new(180,y+30))));
@@ -593,3 +593,63 @@ foreach(int fps in new[]{30,60,120})
     Check(level==20?g.Phase==Phase.Victory:g.ExitOpen);
 }
 Console.WriteLine("Ash and bell bosses, phase changes, final recovery passed");
+foreach(int fps in new[]{30,60,120})
+{
+    foreach(int floor in new[]{1,2})
+    {
+        var archer=new Battle(42,Role.Hunter,campaign:true){Phase=Phase.Fight,Room=floor,Hero=new(50,240)};
+        var mark=new Enemy(new(50,370),false){Rooted=1};
+        archer.Enemies.Add(mark);
+        archer.Step(1f/fps);
+        Check((mark.Health<45)==(floor==2));
+        if(floor==1)
+        {
+            Check(archer.Blocked(new(109,285)) && archer.Blocked(new(38,345)));
+            Check(!archer.Blocked(new(120,285)) && !archer.Blocked(new(38,355)));
+            archer.Direction=Vector2.UnitY;
+            for(int frame=0;frame<fps/2;frame++)archer.Step(1f/fps);
+            Check(archer.Hero.Y<=254 && archer.Hero.Y>246);
+        }
+    }
+}
+Console.WriteLine("Arrows cross pits only, walls stop the helmet and flanks at 30/60/120 fps");
+{
+    string saved="";
+    var book=new Monuments(){Save=s=>saved=s};
+    Check(!book.Open(Relic.Fang) && !book.Open(Relic.Judas) && !book.Open(Relic.Crown));
+    Check(book.Open(Relic.Coal) && book.Open(Relic.Clock) && book.Open(Relic.None));
+    var g=Start();
+    g.Journal=book;
+    g.Health=0;g.Remaining=3;g.Potion=g.Hero;
+    g.Step(.01f);
+    Check(book.Open(Relic.Judas) && book.Notices.Dequeue()==1);
+    book.Kill(g,new(g.Hero,false){Raised=true});
+    Check(book.Counts[0]==0);
+    for(int i=0;i<5;i++)
+    {
+        var world=Start();
+        world.Journal=book;
+        world.Enemies.Add(new(world.Hero,false){Necro=true,Reviving=true,Windup=1,Health=1});
+        world.Step(.01f);
+    }
+    Check(book.Done(3) && book.Notices.Dequeue()==3);
+    var boss=new Enemy(g.Hero,true);
+    g.DamageTaken=6;
+    book.Kill(g,boss);
+    Check(!book.Done(2));
+    g.EntryDamage=6;
+    for(int i=0;i<60;i++)book.Kill(g,boss);
+    Check(book.Notices.Dequeue()==2 && book.Notices.Dequeue()==0);
+    book.Track(g);
+    Check(!book.Done(4) && book.Floor==0);
+    var win=new Battle(42,campaign:true){Phase=Phase.Victory,Time=245,Room=20};
+    book.Track(win);
+    win.Time=321;
+    book.Track(win);
+    Check(book.Notices.Dequeue()==4 && book.Notices.Count==0);
+    var restored=new Monuments(saved);
+    Check(restored.Notices.Count==0 && restored.Floor==20 && restored.BestSeconds==245);
+    Check(Enum.GetValues<Relic>().All(restored.Open) && Enumerable.Range(0,5).All(restored.Done));
+    Check(!new Monuments("broken").Open(Relic.Crown));
+}
+Console.WriteLine("5 monuments, queued notices, relic gates, best time and save reload passed");

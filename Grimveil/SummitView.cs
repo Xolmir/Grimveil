@@ -4,45 +4,18 @@ namespace Grimveil;
 
 public partial class ArenaView
 {
-    float epilogue;
-    bool finished,finalChime;
-
-    void Finale()
-    {
-        if(!finalChime){audio.Play("home");finalChime=true;}
-        float t=epilogue;
-        Bar(0,-edge,360,640+2*edge,"#9e0a0e19");
-        for(int i=0;i<4;i++)
-        {
-            float x=87+62*i;
-            float open=Math.Clamp((t-i*.34f)*1.7f,0,1);
-            if(open<1)Seal(x,220,1.6f);
-            if(open>0 && open<1)Fragments(x,220,open,true);
-            if(open>=1)Text("✦",224,18,gold,x);
-        }
-        for(int i=0;i<52;i++)
-        {
-            float u=(t*.16f+i*.071f)%1;
-            ink.Color=G.Color.Argb((int)(174*MathF.Sin(u*MathF.PI)),172,255,237);
-            c.DrawCircle(8+(i*53)%343+MathF.Sin(i+u*7)*10,630-u*620,1+i%3*.45f,ink);
-        }
-        if(t>1.4f)Heading("Son Çan",300,34);
-        if(t>2.1f)
-        {
-            Text("Dördüncü mühür kırıldı.",348,16,bone);
-            Text("Vadide ilk kez çanın yerine",385,15,jade);
-            Text("rüzgârın sesi duyuldu.",407,15,jade);
-        }
-        if(t>3.1f)Text("Zincirler çözüldü. Ruhlar artık özgür.",464,14,bone);
-        Text(t>3.1f?"İstatistikleri göster":"Geç",567,13,gold);
-    }
-
+    bool finished;
     void PatternView(Enemy e)
     {
         if(e.King && e.Enraged)
         {
             Tether(e.Husk,e.Pos);
-            Seal(e.Husk.X,e.Husk.Y,2);
+            var body=art["monarch"];
+            cell.Set(3*body.Width/4,3*body.Height/4,body.Width,body.Height);
+            box.Set(e.Husk.X-43,e.Husk.Y-46,e.Husk.X+43,e.Husk.Y+40);
+            pixels.SetColorFilter(null);
+            c.DrawBitmap(body,cell,box,pixels);
+            Seal(e.Husk.X,e.Husk.Y,1.2f);
         }
         if(e.Windup<=0 && e.Swing<=0)return;
         bool warn=e.Windup>0;

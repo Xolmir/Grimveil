@@ -101,7 +101,7 @@ public partial class Battle
         for(int i=0;i<3;i++)
         {
             int length=rng.Next(3,7)*24;
-            int y=i switch{0=>rng.Next(255,282),1=>rng.Next(390,435),_=>rng.Next(536,557)};
+            int y=i switch{0=>rng.Next(255,282),1=>rng.Next(384,427),_=>rng.Next(536,557)};
             layout[i]=new(rng.Next(2)==0?0:360-length,y,length,24,banks[i]);
         }
         return layout;
@@ -111,21 +111,28 @@ public partial class Battle
 
     public Vector2 Feet=>Hero+new Vector2(0,30);
     public bool OnLava(Tile t)=>!Active && Returning<=0 && t.Burns(Feet);
+    // Taşın üst yüzeyi ayak hizasından 18 birim yukarıda. Önden yaklaşınca miğferi de koru.
+    static (int Side,int Top,int Bottom) Margin(Tile t)=>t.Kind=='B'?(18,20,54):(9,9,9);
     public bool Blocked(Vector2 pos,bool spirit=false)
     {
         foreach(var t in Tiles)
-            if((t.Kind=='B' || (t.Kind=='P' && !spirit)) && t.Contains(pos,9)) return true;
+        {
+            if(t.Kind=='L' || (spirit && t.Kind=='P'))continue;
+            var (side,top,bottom)=Margin(t);
+            if(pos.X>t.X-side && pos.X<t.X+t.W+side && pos.Y>t.Y-top && pos.Y<t.Y+t.H+bottom)return true;
+        }
         return false;
     }
-    bool Visible(Vector2 a,Vector2 b)
+    bool Visible(Vector2 a,Vector2 b,bool arrow=false)
     {
         var d=b-a;
         foreach(var t in Tiles)
         {
-            if(t.Kind=='L')continue;
+            if(t.Kind=='L' || (arrow && t.Kind=='P'))continue;
+            var (side,top,bottom)=Margin(t);
             float near=0,far=1;
-            if(Intersect(a.X,d.X,t.X-9,t.X+t.W+9,ref near,ref far) &&
-               Intersect(a.Y,d.Y,t.Y-9,t.Y+t.H+9,ref near,ref far))return false;
+            if(Intersect(a.X,d.X,t.X-side,t.X+t.W+side,ref near,ref far) &&
+               Intersect(a.Y,d.Y,t.Y-top,t.Y+t.H+bottom,ref near,ref far))return false;
         }
         return true;
     }
@@ -153,7 +160,8 @@ public partial class Battle
             if(t.Kind=='L')continue;
             for(int i=0;i<4;i++)
             {
-                Vector2 node=new(i%2==0?t.X-14:t.X+t.W+14,i<2?t.Y-14:t.Y+t.H+14);
+                var (side,top,bottom)=Margin(t);
+                Vector2 node=new(i%2==0?t.X-side-5:t.X+t.W+side+5,i<2?t.Y-top-5:t.Y+t.H+bottom+5);
                 if(Inside(node) && !Blocked(node))nodes[n++]=node;
             }
         }
@@ -212,6 +220,8 @@ public partial class Battle
     public Vector2? Grave;
     public int Level=1, XP;
     public float LevelFlash;
+    public Monuments? Journal;
+    public int EntryDamage;
     public int DamageTaken, DamageDone, Healing, Souls, Rescues, Defeated, Bosses, LastLoss;
     public float ZeroTime, Feedback;
     public string Source="", Cause="";
@@ -283,6 +293,7 @@ public partial class Battle
         Shard=null;
         ShardFlash=Feedback=0;
         Room++;
+        EntryDamage=DamageTaken;
         if(Has(Gift.Advance))Resolve=Math.Min(99,Resolve+12);
         Protected=Has(Gift.Ward);
         TrialClaimed=false; FrostTime=0;
@@ -323,7 +334,7 @@ public partial class Battle
     // Önce hasar uygulanır. Ölümcül darbe modu başlatamaz.
     void Heal(int amount)
     {
-        if(Health==0 && Active)Rescues++;
+        if(Health==0 && Active && amount>0){Rescues++;Journal?.Rescue();}
         int gain=Math.Min(MaxHealth-Health,Relic==Relic.Judas?Math.Max(1,amount/2):amount);
         Healing+=gain;
         Health+=gain;
@@ -430,6 +441,7 @@ public partial class Battle
             if(Room==2 && spawned==1){enemy.Necro=true;enemy.Health=65;enemy.Pos=new(295,215);}
             if(Room==2 && elite) enemy.Health=300;
             if(Room==3) { enemy.Boss=true; enemy.Health=720; enemy.Cycle=1; }
+            if(Blocked(enemy.Pos))enemy.Pos=DropPoint(enemy.Pos);
             enemy.MaxLife=enemy.Health;
             Enemies.Add(enemy);
             spawned++;
@@ -561,7 +573,7 @@ public partial class Battle
                 Sound?.Invoke(e.Boss?"edict":e.Elite?"roar":"hiss");
                 Sound?.Invoke("scrape");
             }
-            if (e.Dash<=0 && dist < closest && (Active || Visible(e.Pos,Hero))) { closest = dist; target = e; }
+            if (e.Dash<=0 && dist < closest && (Hunter ? Visible(e.Pos,Hero,true) : Active || Visible(e.Pos,Hero))) { closest = dist; target = e; }
         }
         if(revived!=null) Enemies.Add(revived);
         attack -= dt;
@@ -584,6 +596,7 @@ public partial class Battle
             if (target.Health <= 0)
             {
 
+                Journal?.Kill(this,target);
                 Slain?.Invoke(target);
                 Enemies.Remove(target);
                 Defeated++;
@@ -599,7 +612,7 @@ public partial class Battle
                 if(Active && Relic==Relic.Clock)Remaining=Math.Min(Duration+Extension,Remaining+2);
                 if(target.Executioner || target.Jailer)PullTime=0;
                 if(target.Elite && random.Next(2)==0)Shard=DropPoint(target.Pos);
-                else if(target.Elite || Clear)Potion=target.Pos;
+                else if(target.Elite || Clear)Potion=DropPoint(target.Pos);
                 if(Phase==Phase.Choice)return;
             }
         }

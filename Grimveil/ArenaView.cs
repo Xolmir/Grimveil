@@ -70,7 +70,13 @@ public partial class ArenaView : Android.Views.View
         game.Bottom=Math.Min(735,640+edge-43);
         float dt=Math.Min(.05f,(float)clock.Elapsed.TotalSeconds);
         clock.Restart();
-        if(game.Phase==Phase.Victory && !victoryWait && !finished)epilogue+=dt;
+        if(comic>=0)
+        {
+            Comic(dt);
+            Announce(dt);
+            c.Restore();
+            return;
+        }
         if(death>0)
         {
             death=Math.Max(0,death-dt);
@@ -91,6 +97,7 @@ public partial class ArenaView : Android.Views.View
                 bool playing=game.Phase==Phase.Fight;
                 int room=game.Room;
                 game.Step(dt);
+                journal.Track(game);
                 if(game.Phase==Phase.Choice)offerDown=-1;
                 if(game.Room!=room){ touching=false; ashes=0; }
                 if(playing && game.Phase==Phase.Defeat)
@@ -122,6 +129,7 @@ public partial class ArenaView : Android.Views.View
         if(game.Phase==Phase.Choice) OfferScreen();
         else if(game.Phase!=Phase.Fight) Cover();
         else DrawBattle();
+        Announce(dt);
         c.Restore();
         if(!paused && (game.Phase==Phase.Fight || ashes>0 || (game.Phase==Phase.Victory && game.Campaign && !finished))) PostInvalidateOnAnimation();
         if(game.Phase==Phase.Menu && !guide)PostInvalidateDelayed(40);
@@ -239,7 +247,8 @@ public partial class ArenaView : Android.Views.View
             ink.Color=G.Color.Argb((int)(160*MathF.Sin(t*MathF.PI)),183,246,219);
             c.DrawRect(x,470-t*365,x+1.6f,472-t*365,ink);
         }
-        if(page>=4){Loadout();return;}
+        if(page==6){Memorial();return;}
+        if(page is 4 or 5){Loadout();return;}
         float logo=83-edge*.71f;
         Heading("GRIMVEIL",logo,49);
         Bar(76,logo+17,86,1,"#907e65");
@@ -261,8 +270,10 @@ public partial class ArenaView : Android.Views.View
             return;
         }
         ActionLabel("Son Çan   ·   20 kat",y);
-        Bar(94,y-76,172,34,"#d011141e");
-        Text("Prova   ·   3 kat",y-54,14,jade);
+        Bar(64,y-76,114,34,"#e011141e");
+        Bar(182,y-76,114,34,"#e011141e");
+        Text("Prova  ·  3 kat",y-54,13,jade,121);
+        Text("Anıtlar",y-54,14,gold,239);
         Bar(15,y+35,330,43,"#cf090e17");
         Text("Rehber",y+61,13,bone,64);
         Text("Ayarlar",y+61,13,jade);
@@ -277,14 +288,15 @@ public partial class ArenaView : Android.Views.View
         else DrawBattle();
         if(game.Campaign && game.Phase==Phase.Victory && !finished)
         {
-            if(!victoryWait)Finale();
+            if(!victoryWait){audio.Play("home");comic=3;reveal=0;}
         }
         else if(!victoryWait)Report();
     }
     void NewRun()
     {
-        game=new(role:selectedRole,relic:selectedRelic,campaign:!practice){Phase=Phase.Fight,Sound=audio.Play,Slain=e=>{fallen=e;ashes=ashDuration=e.Elite?1.12f:.58f;}};
-        page=0; powerPage=0; epilogue=0; finalChime=finished=false; sheet=false; ashes=wind=transition=death=beat=0;
+        if(!journal.Open(selectedRelic))selectedRelic=Relic.None;
+        game=new(role:selectedRole,relic:selectedRelic,campaign:!practice){Phase=Phase.Fight,Journal=journal,Sound=audio.Play,Slain=e=>{fallen=e;ashes=ashDuration=e.Elite?1.12f:.58f;}};
+        page=0; powerPage=0; finished=false; journal.Track(game); sheet=false; ashes=wind=transition=death=beat=0;
         row=0;
         touching=facingLeft=paused=guide=false;
         clock.Restart();
@@ -588,7 +600,7 @@ public partial class ArenaView : Android.Views.View
     {
         var g=game;
         box.Set(0,-edge,360,640+edge); Floor();
-        
+
         if((g.Active && transition<.5f) || g.Returning>0) SoulLight(g.Hero.X,g.Hero.Y);
         if(g.FrostTime>0)
         {
@@ -767,6 +779,11 @@ public partial class ArenaView : Android.Views.View
         if(e==null) return false;
         if(death>0 || victoryWait) return true;
         Vector2 pos=new((e.GetX()-left)/scale,(e.GetY()-top)/scale);
+        if(comic>=0)
+        {
+            if(e.Action==MotionEventActions.Down)TurnPage(pos.Y,pos.X);
+            return true;
+        }
         if(game.Phase==Phase.Choice)
         {
             // Hareketten kalan parmak ve sürüklemeler kart seçemez.
@@ -789,11 +806,11 @@ public partial class ArenaView : Android.Views.View
         {
             if(game.Phase==Phase.Menu)
             {
-                if(page>=4){LoadoutTap(pos);return true;}
+                if(page is 4 or 5){LoadoutTap(pos);return true;}
                 if(page!=0){PageTap(pos);return true;}
                 if(guide){if(pos.Y>530){guide=false;Invalidate();}return true;}
                 if(Math.Abs(pos.Y-StartY)<30 && Math.Abs(pos.X-180)<131){practice=false;page=4;Invalidate();}
-                else if(Math.Abs(pos.Y-StartY+59)<21 && Math.Abs(pos.X-180)<96){practice=true;page=4;Invalidate();}
+                else if(Math.Abs(pos.Y-StartY+59)<21 && Math.Abs(pos.X-180)<117){practice=pos.X<180;page=practice?4:6;Invalidate();}
                 else if(Math.Abs(pos.Y-StartY-60)<26)
                 {
                     if(pos.X<121)guide=true;else page=pos.X<239?1:2;Invalidate();
@@ -804,7 +821,7 @@ public partial class ArenaView : Android.Views.View
             {
                 if(game.Campaign && game.Phase==Phase.Victory && !finished)
                 {
-                    if(epilogue>.8f){finished=true;Invalidate();}
+
                     return true;
                 }
                 if(PagePowers(pos))return true;
@@ -851,6 +868,7 @@ public partial class ArenaView : Android.Views.View
             if(game.ExitOpen && Math.Abs(pos.X-180)<56 && Math.Abs(pos.Y-108)<42)
             {
                 game.NextRoom();
+                journal.Track(game);
                 clock.Restart();
                 Invalidate();
                 touching=false;

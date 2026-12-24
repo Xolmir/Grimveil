@@ -60,7 +60,7 @@ public partial class Battle
         [Foe.Mage,Foe.Necro,Foe.Monk,Foe.Jailer],
         [Foe.Monk,Foe.Mage,Foe.Necro,Foe.Jailer],
         [Foe.King]];
-    static readonly Vector2[] Entrances=[new(45,225),new(310,215),new(48,510),new(310,505)];
+    static readonly Vector2[] Entrances=[new(45,225),new(310,215),new(48,535),new(310,535)];
     public float PullTime;
     Vector2 pullStart,pullEnd;
     public bool TrialClaimed;

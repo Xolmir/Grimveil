@@ -1,11 +1,26 @@
-GRIMVEIL 1.16  /  Okul sunumu
+GRIMVEIL 1.17  /  Okul sunumu
+
+İlk açılışta üç karelik giriş gösterilir. İlerlemek için dokun veya sol alttan Geç'i seç.
+Ayarlar'dan girişi tekrar izle veya ilerlemeyi koruyarak sonraki açılışa koy.
+Son Çan zaferinde üç karelik final açılır. Sonra Ayarlar'dan tekrar izleyebilirsin.
+Tüm kayıtları sil seçeneği onaylanırsa anıtlar, rekorlar, açılan yadigârlar ve ses tercihi silinir.
+
+ANITLAR
+Prova ve Son Çan'da kazanılan anıtlar cihazda saklanır. Bildirimler oyunu durdurmaz.
+50 düşman yen → Vampirin Dişi. Tekrar dirilenler sayılmaz.
+Ruh hâlinde sıfır candan iyileş → Judas’ın Bedeli.
+Bir boss katını hasarsız kazan → Lekesiz.
+Diriltme büyüsünü yaparken 5 diriltici yen → Sessiz Mezar.
+Son Çan’ın 20. katını bitir → Kırık Taç ve finali tekrar izleme.
+Kırık Kum Saati ve Kor Kalbi baştan açıktır. Ödüller sonraki turda seçilebilir.
+En yüksek kat ve en iyi bitirme süresi yalnız Son Çan'da kaydedilir.
 
 Son Çan (20 kat) veya Prova (3 kat) → Muhafız veya Kül Avcısı → Yadigârlar → Yola Çık.
 Muhafız 100 canla başlar. Ruh hâlinde vuruşları sıradan düşmanların hareketini 0,3 sn durdurur.
 Kül Avcısı 70 canla başlar. Yay kullanır. Ruh hâlinde hareket ederken 2,4 sn arayla ileri atılır.
 Beş yadigârın avantajı ve bedeli seçim ekranında görünür. Yadigârsız da başlayabilirsin.
 Parmağını sürükleyerek hareket et. Menzildeki düşmana otomatik saldırırsın.
-İç halka kapanmadan kırmızı alanı terk et. Sağ üstteki iki çizgi oyunu duraklatır. Devam Et ile dön. Ses tercihi kaydedilir. Her yeni turda engellerin yerleşimi değişir.
+İç halka kapanmadan kırmızı alanı terk et. Sağ üstteki iki çizgi oyunu duraklatır. Devam Et ile dön. Ses tercihi kaydedilir. Prova engelleri değişir. Son Çan katlarında sabit geçitler bulunur. Oklar hendekleri geçer, duvarları geçemez.
 
 YIKILMIŞ AVLU · İLK MÜHÜR
 
@@ -77,13 +92,13 @@ Sv göstergesine dokun. Karakter değerlerini ve güçlerini incelerken oyun dur
 Darbede saldırı kaynağı ve gerçek can kaybı görünür. Çatlaklar sağlığı, ışık ruh gücünü gösterir.
 Ruh uçarken lavdan zarar görmez. Bedene dönünce yeniden zemine dikkat et.
 Sonuç ekranında gerçek hasar, iyileşme, ruh ve kurtulma istatistikleri yer alır.
-Ayarlar yalnız ses tercihini saklar. Prova seçeneği önceki üç katlık okul demosunu açar.
+Prova seçeneği önceki üç katlık okul demosunu açar.
 
 KAYNAK
 Visual Studio ile Grimveil.sln dosyasını aç.
-Talents.cs güçler ve nadirlikler. Summit.cs haritalar ve yeni bosslar. SummitView.cs final ve arazi. GateChapter.cs katlar ve Cellat saldırıları. GateView.cs saldırı uyarıları. Battle.cs savaş, engeller ve odalar. ArenaView.cs çizim ve dokunma. Landscape.cs arazi ve karakterler. Loadout.cs karakter ve yadigâr seçimi. Panels.cs menüler ve istatistikler. AudioBank.cs sesler.
+Chronicle.cs çizgi roman ve anıt ekranı. Monuments.cs başarımlar ve rekorlar. Talents.cs güçler ve nadirlikler. Summit.cs haritalar ve yeni bosslar. SummitView.cs final ve arazi. GateChapter.cs katlar ve Cellat saldırıları. GateView.cs saldırı uyarıları. Battle.cs savaş, engeller ve odalar. ArenaView.cs çizim ve dokunma. Landscape.cs arazi ve karakterler. Loadout.cs karakter ve yadigâr seçimi. Panels.cs menüler ve istatistikler. AudioBank.cs sesler.
 .NET 11 ve MAUI Android ile dotnet build Grimveil/Grimveil.csproj
 Oyun mantığı testleri için dotnet run --project Tests
 
-Şişe çizimi 0x72 DungeonTileset II v1.11 (CC0) https://0x72.itch.io/dungeontileset-ii
+1.17 için şişe ve çizgi roman yeniden üretildi. Geçmiş sürümlerdeki şişe ve ilham kaynakları Grimveil/ASSET-CREDITS.md dosyasında belirtilmiştir.
 Karakter ve ortam görselleri bu proje için yapay zekâ ile üretildi. Sesler sentezlendi.
