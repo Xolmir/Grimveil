@@ -1,6 +1,6 @@
 # Grimveil · Geliştirme listesi
 
-24 Aralık 2026 · 09.30 okul sunumu · Sunum sürümü 1.12.1 · Yedek v1.11
+24 Aralık 2026 · 09.30 okul sunumu · Telefondaki sürüm 1.12.1 · Cihaz testine hazırlanacak sürüm 1.14
 
 ## Mevcut temel
 
@@ -48,25 +48,27 @@ Her aşamada önceki çalışan paketi koru. Önerilen kesim saati 08.00. Sonras
 
 ## Rota B · 20 katlık tam oyun
 
-Önerilen sıra B0 → B1 → B2 → B3 → B4. Bu bölüm taslak plandır. Mevcut üç katlık sunum sürümü v1.12.1 etiketiyle korunur.
+Önerilen sıra B0 → B1 → B2 → B3 → B4. B0 ve B1 kodlandı. İşaretler uygulamayı belirtir. Telefon kontrolleri ayrı tutulur. Mevcut üç katlık sunum sürümü v1.12.1 etiketiyle korunur.
 
 ### B0 · Savaş animasyonları ve ses
-- [ ] İki bossun ikişer pozunu genişlet. Her birine bekleme, hareket, hazırlık, vuruş, toparlanma, hasar ve ölüm için ayrı hareketler hazırla. Küçük darbeler saldırıyı veya kilitlenmiş hedefi bozmasın.
-- [ ] Buz Bekçisi hücumdan önce kalkanı indirsin, kar savurarak kayıp frenlesin. İsabette kalkan sekip buz parçaları düşsün. Ölümde diz çöküp kalkanı bıraksın.
-- [ ] Kızıl Hükümdar büyü sırasında halkayı döndürsün. Darbede pelerini savrulsun. İkinci fazda tacı çatlasın. Ölümde taç düşüp pelerin çöksün.
-- [ ] Şövalye, ruh, keşiş, iki büyücü ve iki boss için hazırlık, saldırı, alınan darbe ve ölüm seslerini tek tek dinle. Yeşil diriltmeye ayrı işaret ver. Boşa savuruşla isabeti ayır.
-- [ ] Seslerin yüklenme ve çalma sonuçlarını denetle. Son darbede kılıç, ölüm ve seviye seslerinin birbirini bastırmasını önle. Saldırı uyarısını koru.
+- [x] İki bossun ikişer pozunu genişlet. Her birine bekleme, hareket, hazırlık, vuruş, toparlanma, hasar ve ölüm için ayrı hareketler hazırla. Her boss için 16 ayrı kare kullanıldı. Küçük darbeler saldırıyı veya kilitlenmiş hedefi bozmasın.
+- [x] Buz Bekçisi hücum için eğilir. Darbede buz parçaları sıçrar. Ölürken diz çöküp kalkanıyla yere yığılır.
+- [x] Kızıl Hükümdar büyü için ellerini açar. Darbede sendeleyip kor saçar. İkinci fazda korlar tacının etrafında döner. Ölümde taç düşüp pelerin çöker.
+- [x] Şövalye, ruh, keşiş, iki büyücü ve iki boss için hazırlık, saldırı, alınan darbe ve ölüm seslerini tek tek dinle. Yeşil diriltmeye ayrı işaret ver. Boşa savuruşla isabeti ayır.
+- [x] Seslerin yüklenme ve çalma sonuçlarını denetle. Son darbede kılıç, ölüm ve seviye seslerinin birbirini bastırmasını önle. Saldırı uyarısını koru.
 - [ ] Cihazda ilk saldırı, üst üste darbeler, aynı anda ölüm ve seviye atlama, sessize alma ve arka plandan dönüşü sına. İki bossu ses ve hareketlerinden ayırt edebil. Aynı sahnede kare sürelerini önceki sürümle karşılaştır.
 
 ### B1 · Tur başlangıcı ve ödüller
-- [ ] Ana menüden karakter, ardından başlangıç yadigârı seçimi. Karakterlere farklı pasifler ve ruh yetenekleri ver.
-- [ ] Judas’ın Bedeli, Kırık Taç, Vampirin Dişi ve diğer yadigârları dengeli kombinasyonlarla ekle.
-- [ ] Seviye atlayınca seçim hakkı kazan. Güvenli anda rastgele üç güç sun. Ödül havuzunu genişlet.
-- [ ] Bosslar bazen can, bazen güçlendirme düşürsün. Son Direniş sırasında ödülü toplamak için zaman kalsın.
+- [x] Ana menüden karakter, ardından başlangıç yadigârı seçimi. Karakterlere farklı pasifler ve ruh yetenekleri ver.
+- [x] Judas’ın Bedeli, Kırık Taç, Vampirin Dişi ve diğer yadigârları dengeli kombinasyonlarla ekle.
+- [x] Her 100 deneyimde savaş hemen durur. Dokuz güçten üç farklı seçenek gelir. Seçim yapılınca aynı yerden devam edilir.
+- [x] Bosslar bazen can, bazen güçlendirme düşürsün. Son Direniş sırasında ödülü toplamak için zaman kalsın.
 
-- [ ] İlk öneri iki karakter. Muhafız yakın dövüş ve zincirle alan kontrolünde, Kül Avcısı menzilli saldırı ve ruh atılımında öne çıksın. Seçim ekranında hareketli önizleme, silah, temel değerler ve ruh yeteneği göster.
-- [ ] Birikmiş seçim haklarını oda temizlenip bedene dönünce sırayla kullan. Seviye alınmadıysa zorunlu seçim çıkarma. Aynı üçlüde tekrar olmasın. Sv ekranında değişen değerleri göster.
-- [ ] Diriltilen düşman tekrar deneyim vermesin. Can düşmeyen boss turunda sıfır candaki ruh yerdeki şişeyi arayabilsin. Ödül menüsü ruhun kontrolünü almasın.
+- [x] İlk öneri iki karakter. Muhafız yakın dövüş ve zincirle alan kontrolünde, Kül Avcısı menzilli saldırı ve ruh atılımında öne çıksın. Seçim ekranında hareketli önizleme, silah, temel değerler ve ruh yeteneği göster.
+- [x] Kat çıkışında güç seçimi yok. Arka arkaya seviye alınırsa her birinde seçim yapılır. Aynı üçlüde tekrar olmasın. Sv ekranında değişen değerleri göster.
+- [x] Diriltilen düşman tekrar deneyim vermesin. Can düşmeyen boss turunda sıfır candaki ruh yerdeki şişeyi arayabilsin. Ödül menüsü ruhun kontrolünü almasın.
+
+- [ ] Telefon provasında iki seçim ekranını, aynı odada seviye atlamayı, ruh süresinin donmasını, bossların ölüm karelerini ve sesleri dene.
 
 ### B2 · Bölgeler ve düşmanlar
 - [ ] Önerilen düzen 4 bölge × 5 kat. Yıkılmış Avlu, Kar Geçidi, Kül Ovası ve Sessiz Zirve. 5, 10, 15 ve 20. katlarda farklı bosslar.
@@ -77,6 +79,11 @@ Her aşamada önceki çalışan paketi koru. Önerilen kesim saati 08.00. Sonras
 - [ ] Önce 1–5. katları tam oynanır hâle getir. Her beşlide bölgeyi tanıt, düşmanları karıştır, elit ekle, riskli karşılaşma sun, boss ile bitir.
 - [ ] Boss önerileri sırasıyla zincirle çeken Kapı Celladı, hücum eden Buz Bekçisi, lav yolları açan Kül Dokumacısı ve son mührü koruyan Kızıl Hükümdar. Her zafer bir mührü kırsın.
 - [ ] Yerleşimde bölgeye uygun doğal engel kümeleri seç. Giriş, çıkış ve ödüle hasarsız yürünebilen rota, büyücülere erişim ve boss saldırılarından kaçış alanı doğrulansın.
+
+#### 20. kat · Son Çan arenası
+- [ ] Ayrı çizilmiş, kar ve külün savrulduğu dairesel bir zirve. Dört kırık mühür çevrede, dev bir çatlak çan merkezde asılı. Kenarlardan vadi görünür. Savaş alanında rastgele duvar bulunmaz.
+- [ ] Hükümdar ilk evrede dört mührü sırayla uyandırır. Her çan darbesinden önce yerde güvenli geçitler görünür. İkinci evrede tacını geride bırakıp ruhuyla savaşır.
+- [ ] Ruhla veya bedende bitirilebilen son darbe, zincirlerin kopması, vadinin aydınlanması ve hikâye finali. Sıfır candaki oyuncuya ödülü toplaması için kalan süreyi ver.
 
 ### B3 · Hikâye, kayıtlar ve anıtlar
 - [ ] Hikâye önerisinde vadinin ölüleri zirvedeki çana zincirlenmiştir. Şövalye kendi ruhunu bedenden ayırabilen son muhafızdır. Dört mührü kırmak için yükselir. 20. katta zinciri koparıp vadiyi özgür bırakır. Son anıt ve yeni bir başlangıç yadigârı açılır.

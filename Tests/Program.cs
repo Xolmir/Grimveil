@@ -37,8 +37,15 @@ foreach(bool rescue in new[]{true,false})
     Check(rescue ? g.ExitOpen && g.Hero==g.Body : g.Phase==Phase.Defeat);
 }
 var sim=Start();
-for(int i=0;i<12000 && sim.Phase==Phase.Fight;i++)
+int choices=0;
+for(int i=0;i<12000 && sim.Phase is Phase.Fight or Phase.Choice;i++)
 {
+    if(sim.Phase==Phase.Choice)
+    {
+        choices++;
+        if(choices==1)Check(sim.Room==1 && sim.Kills==3);
+        Check(sim.Choose(0));
+    }
     var mage=sim.Enemies.Find(e=>e.Caster);
     if(mage!=null)
     {
@@ -62,7 +69,7 @@ for(int i=0;i<12000 && sim.Phase==Phase.Fight;i++)
         float kept=sim.Resolve;
         int hp=sim.Health;
         Console.WriteLine($"Room {sim.Room} clear {hp} {kept}");
-        Check(sim.NextRoom() && sim.Choose(0) && sim.Resolve==kept && sim.Health==hp);
+        Check(sim.NextRoom() && sim.Phase==Phase.Fight && sim.Resolve==kept && sim.Health==hp);
     }
 }
 Console.WriteLine($"End {sim.Room} {sim.Phase} {sim.Health} {sim.Time} {sim.Kills} {sim.Resolve}");
@@ -93,33 +100,30 @@ var gate=Start();
 gate.Kills=4;
 gate.Direction=-Vector2.UnitY;
 for(int i=0;i<100;i++)gate.Step(1f/60);
-Check(gate.Phase==Phase.Choice && gate.Room==1);
-var time=gate.Time;
-gate.Step(1);
-Check(gate.Time==time && !gate.Choose(-1) && !gate.Choose(3));
-Check(gate.Choose(1) && gate.Room==2 && !gate.Choose(0));
+Check(gate.Phase==Phase.Fight && gate.Room==2 && !gate.Choose(0));
 foreach(Gift gift in Enum.GetValues<Gift>())
 {
     var test=Start();
-    test.Kills=test.Goal;
-    Check(test.NextRoom() && test.Offers.Distinct().Count()==3);
+    test.GainXP(105);
+    Check(test.Phase==Phase.Choice && test.Level==2 && test.XP==5 && test.Offers.Distinct().Count()==3);
+    Check(!test.Choose(-1) && !test.Choose(3));
     test.Offers[0]=gift;
-    Check(test.Choose(0));
+    Check(test.Choose(0) && test.Room==1 && !test.Choose(0));
+    if(gift==Gift.Fury)test.Health=30;
     Check(gift switch {
-        Gift.Blade=>test.Damage==19,
+        Gift.Blade=>test.Damage==20,
         Gift.Haste=>test.Delay<.55f,
         Gift.Heart=>test.Health==125 && test.MaxHealth==125,
         Gift.Armor=>test.Incoming(20)==15,
         Gift.Hourglass=>test.Duration==13,
-        _=>test.Gifts.Contains(Gift.Ember)
+        Gift.Boots=>test.Speed==170,
+        Gift.Reach=>test.Reach==90,
+        Gift.Fury=>test.Damage==22,
+        _=>test.ChargeRate>1.3f
     });
-    test.Enemies.Add(new(new(60,250),false));
-    test.Step(.05f);
-    if(gift==Gift.Ember)Check(test.Resolve>.2f);
-    test.Enemies.Clear();
-    test.Kills=test.Goal;
-    Check(test.NextRoom() && !test.Offers.Contains(gift));
-    Check(test.Choose(2) && test.Gifts.Count==2 && test.Room==3);
+    test.GainXP(95);
+    Check(test.Phase==Phase.Choice && !test.Offers.Contains(gift));
+    Check(test.Choose(2) && test.Gifts.Count==2);
 }
 Check(Start().Gifts.Count==0);
 Console.WriteLine("Upgrade tests passed");
@@ -143,7 +147,7 @@ foreach(bool crossAttack in new[]{false,true})
     Check(boss.Enraged);
 }
 Console.WriteLine("Phase change, impact and counter window passed");
-Check(sim.Level==3 && sim.XP==0);
+Check(sim.Level==4 && sim.XP==0 && choices==3);
 var grave=Start();
 grave.Room=2;
 grave.Kills=1;
@@ -295,3 +299,98 @@ foreach(int fps in new[]{30,60,120})
     Check(soul.DamageTaken==100 && soul.Souls==1 && soul.Rescues==1 && soul.Healing==30 && soul.ZeroTime>=.19f);
 }
 Console.WriteLine("Lava edge, flight, landing, ram, counters passed");
+
+var mid=Start();
+mid.Remaining=4;
+mid.Direction=Vector2.UnitX;
+var attacking=new Enemy(new(220,330),false){Windup=.64f};
+mid.Enemies.Add(attacking);
+mid.Enemies.Add(new(new(180,335),false){Health=1});
+mid.XP=80;
+mid.Step(.02f);
+Check(mid.Phase==Phase.Choice && mid.Level==2 && mid.XP==20 && mid.Enemies.Count==1);
+var snapshot=(mid.Hero,mid.Time,mid.Remaining,attacking.Windup,mid.Health,mid.Slash);
+mid.Step(20);
+Check(snapshot==(mid.Hero,mid.Time,mid.Remaining,attacking.Windup,mid.Health,mid.Slash));
+Check(mid.Choose(1) && mid.Room==1 && mid.Direction==Vector2.Zero);
+mid.Step(.02f);
+Check(mid.Time>snapshot.Time && attacking.Windup<snapshot.Windup);
+Console.WriteLine("Midfight level freezes spirit and pending attacks, resumes same room");
+foreach(var role in Enum.GetValues<Role>())
+foreach(var relic in Enum.GetValues<Relic>())
+{
+    var g=new Battle(42,role,relic){Phase=Phase.Fight};
+    Check(g.Health==g.MaxHealth && g.MaxHealth==(g.Hunter?70:100)-(relic==Relic.Fang?20:0));
+    Check(g.Damage==(g.Hunter?11:15) && g.Gifts.Count==0);
+    Check(g.Incoming(20)==(relic==Relic.Coal?24:20));
+    Check(g.ChargeRate==(relic==Relic.Coal?1.5f:1));
+    var enemy=new Enemy(new(180,222),false);
+    Check((g.Against(enemy)<g.Damage)==(relic==Relic.Crown));
+    Check((g.Against(new Enemy(new(180,220),true))>g.Damage)==(relic==Relic.Crown));
+    g.Enemies.Add(enemy);
+    g.Step(.01f);
+    Check((enemy.Health<45)==g.Hunter);
+    g.Remaining=3;
+    g.Health=0;
+    g.Direction=Vector2.UnitY;
+    g.Step(.01f);
+    Check((g.Surge>0)==g.Hunter);
+    Check(g.Damage==(g.Hunter?22:30)*(relic==Relic.Judas?3:1));
+    g.Potion=g.Hero;
+    g.Step(.01f);
+    Check(g.Health==(relic==Relic.Judas?15:30));
+    var kill=new Battle(1,role,relic){Phase=Phase.Fight,Remaining=3,Health=20};
+    kill.Enemies.Add(new(new(180,355),false){Health=1});
+    kill.Step(.01f);
+    Check(kill.Health==(relic==Relic.Fang?25:20));
+    Check((kill.Remaining>4)==(relic==Relic.Clock));
+}
+Console.WriteLine("12 loadouts and all relic effects passed");
+var drops=new HashSet<bool>();
+for(int seed=0;seed<50;seed++)
+{
+    var g=new Battle(seed){Room=2,Phase=Phase.Fight,Kills=2,Remaining=4,Health=0};
+    g.Enemies.Add(new(new(180,380),true){Health=1});
+    g.Step(.01f);
+    Check(g.Active && g.Health==0 && g.Clear && (g.Potion.HasValue!=g.Shard.HasValue));
+    drops.Add(g.Potion.HasValue);
+    g.Hero=new(180,380);
+    g.Step(.01f);
+    Check(g.Health==30 || (g.Health==0 && g.Shards==1 && !g.CanReturn));
+}
+Check(drops.Count==2);
+var audio=new HashSet<string>();
+foreach(var foe in new Enemy[]{new(new(180,365),false),new(new(180,365),false){Mage=true},new(new(180,365),false){Necro=true},new(new(180,365),true),new(new(180,365),true){Boss=true,Enraged=true}})
+{
+    var g=Start();
+    g.Sound=name=>audio.Add(name);
+    foe.Cycle=1; // Bekçinin yakın vuruşu
+    foe.Health=20;
+    foe.Windup=.01f;
+    g.Enemies.Add(foe);
+    for(int i=0;i<54;i++)
+    {
+        if(foe.Caster)g.Hero=foe.Pos-new Vector2(0,32);
+        g.Step(1f/60);
+    }
+    foreach(var suffix in new[]{"_strike","_hit","_down"})Check(audio.Contains(foe.Voice+suffix));
+}
+Console.WriteLine("Both boss rewards, spirit recovery and all 15 enemy audio events passed");
+
+var chainLevels=Start();
+chainLevels.GainXP(1020);
+for(int i=0;i<10;i++)
+{
+    Check(chainLevels.Phase==Phase.Choice && chainLevels.Offers.Distinct().Count()==3);
+    Check(chainLevels.Choose(1));
+}
+Check(chainLevels.XP==20 && chainLevels.Level==11 && chainLevels.Phase==Phase.Fight);
+var bind=Start();
+bind.Remaining=5;
+var pinned=new Enemy(new(270,330),false){Mage=true};
+bind.Enemies.Add(pinned);
+bind.Step(.01f);
+var held=pinned.Pos;
+bind.Step(.1f);
+Check(held==pinned.Pos);
+Console.WriteLine("Consecutive levels and soul tether passed");

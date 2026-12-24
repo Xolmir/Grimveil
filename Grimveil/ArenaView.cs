@@ -27,7 +27,7 @@ public partial class ArenaView : Android.Views.View
 
     public ArenaView(Android.Content.Context context) : base(context)
     {
-        foreach(var file in context.Assets!.List("")!.Where(f=>f.EndsWith(".png") && f is not ("story.png" or "court.png" or "rooms.png")))
+        foreach(var file in context.Assets!.List("")!.Where(f=>f.EndsWith(".png") && f is not ("lords.png" or "story.png" or "court.png" or "rooms.png")))
         {
             using var stream=context.Assets.Open(file);
             art[file[..^4]]=G.BitmapFactory.DecodeStream(stream)!;
@@ -104,8 +104,7 @@ public partial class ArenaView : Android.Views.View
                 {
                     transition=1.15f;
                     beat=0; links=4;
-                    audio.Stop();
-                    audio.Play("rise");
+                    // Ayrılma sesi Battle tarafından bir kez çalınır. Son darbe sesini kesme.
                 }
                 if(game.Active)
                 {
@@ -148,15 +147,18 @@ public partial class ArenaView : Android.Views.View
         pixels.FilterBitmap=false;
         c.Restore();
     }
-    static readonly string[] giftNames=["Bilenmiş Çelik","Atik Bilek","İkinci Kalp","Demir Post","Kum Saati","Kor"];
-    static readonly string[] giftEffects=["Temel hasar 15 → 19","Saldırı aralığı %20 kısalır","Azami can +25, hemen 25 can al","Alınan hasar %25 azalır","Son Direniş 10 → 13 sn","Ruh %35 daha hızlı dolar"];
+    static readonly string[] giftNames=["Bilenmiş Çelik","Atik Bilek","İkinci Kalp","Demir Post","Kum Saati","Kor","Yel Çizmesi","Uzun Erişim","Öfke"];
+    static readonly string[] giftEffects=["Temel hasar +4","Saldırı aralığı %20 kısalır","Azami can +25 ve iyileşme","Alınan hasar %25 azalır","Ruh süresi +3 sn","Ruh %35 daha hızlı dolar","Hareket hızı +20","Saldırı menzili +25","Yarı canın altında %40 ek hasar"];
     static readonly string[] glyphs=[
         "00000011/00000111/00001110/01011100/00111000/00110000/01001000/10000000",
         "00001110/00011100/00111000/01111110/00001100/00011000/00110000/00100000",
         "00000000/01100110/11111111/11111111/01111110/00111100/00011000/00000000",
         "00011000/01111110/11011011/11011011/01011010/01111110/00111100/00011000",
         "11111111/01000010/01100110/00111100/00011000/00111100/01111110/11111111",
-        "00001000/00011000/00111010/01111110/11111111/11100111/01100110/00111100"];
+        "00001000/00011000/00111010/01111110/11111111/11100111/01100110/00111100",
+        "00111100/00111100/00111100/00111100/00111110/01111111/01111111/00000000",
+        "00000000/00000111/00000011/00000101/00001000/11010000/11000000/11000000",
+        "01000010/10100101/11111111/01111110/00111100/01100110/11000011/10000001"];
     void Rune(Gift gift,float x,float y,float size)
     {
         string bits=glyphs[(int)gift];
@@ -167,7 +169,7 @@ public partial class ArenaView : Android.Views.View
     {
         DrawBattle();
         Bar(0,-edge,360,640+2*edge,"#c0080914");
-        Text(game.Room==1?"I    /    KÜL GEÇİDİ":"II    /    AY MEZARLIĞI",111,12,jade);
+        Text($"SEVİYE  {game.Level}    ·    TEMEL HASAR +1",111,12,jade);
         Text("Bir güç seç",157,29);
         for(int i=0;i<3;i++)
         {
@@ -181,7 +183,7 @@ public partial class ArenaView : Android.Views.View
             Text(giftEffects[(int)gift],y+56,12,"#c7c3bf",84);
             ink.TextAlign=G.Paint.Align.Center;
         }
-        Text(game.Room==1?"Sırada   ·   Ay Mezarlığı":"Sırada   ·   Kızıl Zirve",547,13,bone);
+        Text(game.Active?$"Ruh süresi durdu   ·   {game.Remaining:0.0} sn":"Seçince savaş devam edecek",547,13,bone);
     }
 
     bool guide;
@@ -216,6 +218,7 @@ public partial class ArenaView : Android.Views.View
             ink.Color=G.Color.Argb((int)(160*MathF.Sin(t*MathF.PI)),183,246,219);
             c.DrawRect(x,470-t*365,x+1.6f,472-t*365,ink);
         }
+        if(page>=4){Loadout();return;}
         float logo=83-edge*.71f;
         Heading("GRIMVEIL",logo,49);
         Bar(76,logo+17,86,1,"#907e65");
@@ -226,11 +229,11 @@ public partial class ArenaView : Android.Views.View
         {
             Bar(15,122,330,411,"#f009101b");
             Heading("Nasıl oynanır?",161,22);
-            string[] tips=["Sürükleyerek hareket et.","Kılıcın yakındaki düşmana otomatik vurur.",
+            string[] tips=["Sürükleyerek hareket et.","Silahın menzile giren düşmana otomatik vurur.",
                 "Halka kapanmadan dışarı çık.","Işın parlayınca yana kaç.",
                 "Düşman varken ruhun dolar.","Hasar almak bunu hızlandırır.",
                 "Ruh hâlinde sıfır canda savaşabilirsin.","Süre dolmadan kırmızı şişeyi topla.",
-                "Savaş bitince parlayan bedene dokun.","Kuzey yolunu izle ve güç seç."];
+                "Savaş bitince parlayan bedene dokun.","Her seviyede bir güç seç. Kuzeye ilerle."];
             for(int i=0;i<tips.Length;i++)
                 Text(tips[i],201+i/2*64+i%2*20,13,i%2==0?jade:bone);
             ActionLabel("Geri",568);
@@ -253,7 +256,7 @@ public partial class ArenaView : Android.Views.View
     }
     void NewRun()
     {
-        game=new(){Phase=Phase.Fight,Sound=audio.Play,Slain=e=>{fallen=e;ashes=ashDuration=e.Elite?1.12f:.58f;}};
+        game=new(role:selectedRole,relic:selectedRelic){Phase=Phase.Fight,Sound=audio.Play,Slain=e=>{fallen=e;ashes=ashDuration=e.Elite?1.12f:.58f;}};
         page=0; sheet=false; ashes=wind=transition=death=beat=0;
         row=0;
         touching=facingLeft=paused=guide=false;
@@ -293,7 +296,7 @@ public partial class ArenaView : Android.Views.View
                 for(int i=0;i<3;i++)
                     if(((digits[n][j]-48)&(4>>i))!=0)Bar(x+i*2.75f,y+j*3,2.8f,3,bone);
         }
-        for(int i=0;i<game.Gifts.Count;i++)Rune(game.Gifts[i],221+i*20,y+1,1.6f);
+        for(int i=0;i<Math.Min(3,game.Gifts.Count);i++)Rune(game.Gifts[i],217+i*15,y+1,1.45f);
         Text("Sv "+game.Level,y+13,10,game.LevelFlash>0?jade:bone,301);
         Bar(285,y+17,32,3,"#665344");
         Bar(285,y+17,.32f*game.XP,3,"#f7c87a");
@@ -352,7 +355,7 @@ public partial class ArenaView : Android.Views.View
     float beat,wind;
     int links=4, row;
     readonly G.Rect cell=new();
-    void Knight(int frame,float x,float y,float size,bool flip)
+    void Knight(int frame,float x,float y,float size,bool flip,bool spectral=false)
     {
         int sx=frame%4*314, sy=frame/4*314;
         cell.Set(sx,sy,Math.Min(sx+314,1254),Math.Min(sy+314,1254));
@@ -361,8 +364,16 @@ public partial class ArenaView : Android.Views.View
         if(flip)c.Scale(-1,1);
         box.Set(-size/2,-size/2,size/2,size/2);
         pixels.FilterBitmap=true;
-        pixels.SetColorFilter(null);
-        c.DrawBitmap(art["walk"],cell,box,pixels);
+        pixels.SetColorFilter(spectral?ghost:null);
+        var atlas=art[game.Hunter?"hunter":"walk"];
+        c.DrawBitmap(atlas,cell,box,pixels);
+        if(spectral)
+        {
+            pixels.SetColorFilter(null);
+            pixels.Alpha=135;
+            c.DrawBitmap(atlas,cell,box,pixels);
+            pixels.Alpha=255;
+        }
         pixels.FilterBitmap=false;
         c.Restore();
     }
@@ -428,7 +439,15 @@ public partial class ArenaView : Android.Views.View
             float proximity=Math.Clamp(1-Vector2.Distance(g.Hero,body)/64,0,1);
             var spirit=g.Hero-new Vector2(0,above*(42*proximity+5*MathF.Sin(g.Time*5)));
             Tether(body,spirit);
-            if(above>.01f)Figure(1,spirit.X,spirit.Y,94*above,facingLeft);
+            if(above>.01f)
+            {
+                if(g.Hunter)
+                {
+                    if(g.Surge>0)RayLine(spirit,spirit-g.Direction*48,13,"#75a1fff6");
+                    Knight(g.Slash>0?13:(int)(g.Time*8)%4,spirit.X,spirit.Y,78*above,facingLeft,true);
+                }
+                else Figure(1,spirit.X,spirit.Y,94*above,facingLeft);
+            }
             if(transition>0) Unbind(a,b-4);
         }
         else
@@ -522,7 +541,7 @@ public partial class ArenaView : Android.Views.View
             if(t<.22f)Tether(pos,q);
             float f=Math.Clamp((t-.18f)*1.6f,0,1);
             pixels.Alpha=(int)(255*(1-f));
-            Figure(1,q.X,q.Y,94,facingLeft);
+            if(g.Hunter)Knight(14,q.X,q.Y,78,facingLeft);else Figure(1,q.X,q.Y,94,facingLeft);
             pixels.Alpha=255;
             Fragments(q.X,q.Y,f,true);
             Fragments((pos.X+q.X)/2,(pos.Y+q.Y)/2,f,true);
@@ -659,10 +678,19 @@ public partial class ArenaView : Android.Views.View
             ink.Color=Tint(g.Enemies.Any(e=>e.Cross && e.Windup>0 && e.InCross(g.Hero))?"#ff6548":jade);
             c.DrawCircle(a,b,3,ink);
         }
-        if(g.Slash>0 && transition<=0)
+        if(g.Slash>0 && transition<=0 && g.Hunter)
+        {
+            float t=1-g.Slash/.26f;
+            var dir=g.Strike/Math.Max(.1f,g.Strike.Length());
+            var tip=g.ShotOrigin+g.Strike;
+            RayLine(g.ShotOrigin+g.Strike*t,tip,1.8f,g.Active?jade:"#e9bd7b");
+            RayLine(tip-dir*8,tip,3,bone);
+        }
+        if(g.Slash>0 && transition<=0 && !g.Hunter)
         {
             float angle=MathF.Atan2(g.Strike.Y,g.Strike.X)*57.296f;
-            float r=(g.Active?100:65)*(1-g.Slash);
+            float r=g.Reach*(1-g.Slash);
+            if(g.Active)RayLine(g.Hero,g.ShotOrigin+g.Strike,2,jade);
             ink.Color=Tint(g.Active?jade:bone);
             ink.SetStyle(G.Paint.Style.Stroke!);
             ink.StrokeWidth=g.Active?7:4;
@@ -671,6 +699,12 @@ public partial class ArenaView : Android.Views.View
             ink.SetStyle(G.Paint.Style.Fill!);
         }
         if(g.Active)Text($"{g.Remaining:0.0} sn",55-edge,12,jade,92);
+        if(g.Shard is Vector2 crystal)
+        {
+            Seal(crystal.X,crystal.Y,1.6f);
+            Text("+3",crystal.Y-21,13,gold,crystal.X);
+        }
+        if(g.ShardFlash>0)Text("Mühür parçası   ·   Hasar +3",85-edge,14,gold);
         if(g.Potion is Vector2 p)
         {
             Sprite("flask_red",p.X,p.Y+3*MathF.Sin(g.Time*6),29);
@@ -701,7 +735,7 @@ public partial class ArenaView : Android.Views.View
                     {
                         game.Choose(i);
                         touching=false;
-                        ashes=0;
+                        // Seviye seçimi ölüm animasyonunu kesmez.
                         clock.Restart();
                         Invalidate();
                         break;
@@ -710,9 +744,10 @@ public partial class ArenaView : Android.Views.View
             }
             if(game.Phase==Phase.Menu)
             {
+                if(page>=4){LoadoutTap(pos);return true;}
                 if(page!=0){PageTap(pos);return true;}
                 if(guide){if(pos.Y>530){guide=false;Invalidate();}return true;}
-                if(Math.Abs(pos.Y-StartY)<32 && Math.Abs(pos.X-180)<131)NewRun();
+                if(Math.Abs(pos.Y-StartY)<32 && Math.Abs(pos.X-180)<131){page=4;Invalidate();}
                 else if(Math.Abs(pos.Y-StartY-60)<26)
                 {
                     if(pos.X<121)guide=true;else page=pos.X<239?1:2;Invalidate();

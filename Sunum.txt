@@ -1,6 +1,10 @@
-GRIMVEIL 1.12.1  /  Okul sunumu
+GRIMVEIL 1.14  /  Okul sunumu
 
-Yeni Oyun düğmesine dokun. Parmağını sürükleyerek hareket et. Kılıç yakın menzilde otomatik vurur.
+Yeni Oyun → Muhafız veya Kül Avcısı → Yadigârlar → Yola Çık.
+Muhafız 100 canla başlar. Ruh hâlinde vuruşları sıradan düşmanların hareketini 0,3 sn durdurur.
+Kül Avcısı 70 canla başlar. Yay kullanır. Ruh hâlinde hareket ederken 2,4 sn arayla ileri atılır.
+Beş yadigârın avantajı ve bedeli seçim ekranında görünür. Yadigârsız da başlayabilirsin.
+ Parmağını sürükleyerek hareket et. Menzildeki düşmana otomatik saldırırsın.
 İç halka kapanmadan kırmızı alanı terk et. Sağ üstteki iki çizgi oyunu duraklatır. Devam Et ile dön. Ses tercihi kaydedilir. Her yeni turda engellerin yerleşimi değişir.
 
 I  KÜL GEÇİDİ
@@ -10,7 +14,7 @@ Odalar arasında can ve ruh birikimi korunur. Yerdeki şişeyi önce al.
 
 II  AY MEZARLIĞI
 Yeşil diriltici bir keşişi bir kez kaldırabilir. Onları yenince Buz Bekçisi gelir. Kırmızı şeritten yana kaç, hücum bitince yaklaş. Çubuk dolduğunda beden düşer.
-Ruh hâlinde savaşı kazanırsan önce şişeni al, sonra parlayan bedene dokun.
+Boss bir şişe veya +3 temel hasar veren mühür parçası bırakır. Sıfır candayken mühür seni iyileştirmez.
 Canın sıfırsa süre dolmadan iyileşmen gerekir. Dönüşten sonra yol açılır.
 
 III  KIZIL ZİRVE
@@ -18,18 +22,16 @@ Kızıl hükümdarın artı biçimindeki saldırısından çapraz yönde kaç. M
 Yarı cana inince zirveye çekilir. Orta yoldan yaklaş.
 
 DENEYİM VE YÜKSELTMELER
-Her 100 deneyimde seviye artar ve temel hasara 1 eklenir. Dirilen keşiş ikinci kez deneyim vermez.
-İlk iki çıkışta oyun durur. Bir saldırı, bir savunma ve bir ruh seçeneği sunulur.
-Bilenmiş Çelik temel hasarı 19 yapar. Atik Bilek saldırı aralığını %20 kısaltır.
-İkinci Kalp 25 azami can ve 25 can verir. Demir Post hasarı %25 azaltır.
-Kum Saati ruh süresini 13 saniyeye uzatır. Kor dolum hızını %35 artırır.
-Seçimlerin tur sonuna kadar korunur. Sağ üstte simgelerini görebilirsin.
+Sıradan düşmanlar 40, Buz Bekçisi 60 deneyim verir. Diriltilenler ikinci kez deneyim vermez.
+Her 100 deneyimde temel hasar 1 artar ve aynı anda üç güçten biri seçilir.
+Seçim sırasında savaş ve ruh saati durur. İlk seçimi ilk kattaki üçüncü düşmanda göster.
+Kat geçişi bağımsızdır. Sv alanında karakteri, yadigârı ve güçleri incele.
 Boss saldırıyı bitirince yaklaşık bir saniye açık verir. Bu sırada yaklaş ve karşılık ver.
 
 RUH ÇUBUĞU
 Zamanla sadece canlı düşman varken saniyede 3 puan birikir.
 Darbeler, savunma öncesi hasarın %85'i kadar puan ekler. Ölümcül vuruş dönüşümü başlatmaz.
-Çubuk doldukça vuruş 15’ten 30’a yükselir, hasar azaltma %90’a ulaşır.
+Yadigârsız Muhafızın ilk seviyede çubuğu doldukça vuruş 15’ten 30’a yükselir, hasar azaltma %90’a ulaşır.
 Tam dolunca 10 saniye ruh hâline geçersin. Zincir son saniyelerde kopmaya başlar.
 
 GÖSTERİM
@@ -41,7 +43,7 @@ Ayarlar yalnız ses tercihini saklar. Bu sürüm üç katlık bir okul demosudur
 
 KAYNAK
 Visual Studio ile Grimveil.sln dosyasını aç.
-Battle.cs savaş, engeller ve odalar. ArenaView.cs çizim ve dokunma. Landscape.cs arazi ve karakterler. Panels.cs menüler ve istatistikler. AudioBank.cs sesler.
+Battle.cs savaş, engeller ve odalar. ArenaView.cs çizim ve dokunma. Landscape.cs arazi ve karakterler. Loadout.cs karakter ve yadigâr seçimi. Panels.cs menüler ve istatistikler. AudioBank.cs sesler.
 .NET 11 ve MAUI Android ile dotnet build Grimveil/Grimveil.csproj
 Oyun mantığı testleri için dotnet run --project Tests
 

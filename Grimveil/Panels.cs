@@ -26,25 +26,27 @@ public partial class ArenaView
     void Powers(bool detail)
     {
         Bar(37,372,286,1,"#846853");
-        Text("YADİGÂRLAR VE GÜÇLER",395,10,gold);
+        Text(relicNames[(int)game.Relic]+(game.Shards>0?"    ·    Mühür +"+game.Shards*3:""),391,13,gold);
+        if(detail && game.Relic!=Relic.None)
+            Text(boons[(int)game.Relic]+"  /  "+costs[(int)game.Relic],408,10,bone);
         if(game.Gifts.Count==0)Text("Henüz bir güç seçilmedi",437,13);
         for(int i=0;i<game.Gifts.Count;i++)
         {
             int n=(int)game.Gifts[i];
-            float y=422+40*i;
+            float y=434+24*i;
             Rune(game.Gifts[i],40,y-9,2.2f);
             ink.TextAlign=G.Paint.Align.Left;
-            Text(giftNames[n],y,14,jade,71);
-            if(detail)Text(giftEffects[n],y+15,11,bone,71);
+            Text(giftNames[n],y,11,jade,66);
+            if(detail)Text(giftEffects[n],y,9.5f,bone,157);
             ink.TextAlign=G.Paint.Align.Center;
         }
     }
     void Character()
     {
         var g=game;
-        Panel(g.Active?"Son Direniş":"Muhafız",$"Seviye {g.Level}   ·   {g.XP} / 100 deneyim");
+        Panel(g.Active?"Son Direniş":RoleName(g.Role),$"Seviye {g.Level}   ·   {g.XP} / 100 deneyim");
         Pair("Can",$"{g.Health} / {g.MaxHealth}",151);
-        Pair("Vuruş hasarı",$"{g.Damage}",182);
+        Pair("Hasar   /   Menzil",$"{g.Damage}   /   {g.Reach}",182);
         Pair("Saldırı aralığı",$"{g.Delay:0.00} sn",213);
         Pair("Hareket hızı",$"{g.Speed} birim/sn",244);
         Pair("Hasar azaltma",$"%{100*g.Reduction:0.#}",275);
@@ -75,7 +77,7 @@ public partial class ArenaView
     {
         if(page==2)
         {
-            Panel("Emeği geçenler","GRIMVEIL   /   1.12.1");
+            Panel("Emeği geçenler","GRIMVEIL   /   1.14");
             Text("Tasarım ve proje",164,13,gold);
             Heading("Xolmir",195,22);
             Text("İlham kaynakları",236,13,gold);
@@ -90,7 +92,7 @@ public partial class ArenaView
         }
         else if(page==1)
         {
-            Panel("Ayarlar","GRIMVEIL   /   1.12.1");
+            Panel("Ayarlar","GRIMVEIL   /   1.14");
             ActionLabel(audio.Muted?"Ses kapalı":"Ses açık",201);
             ActionLabel("Rehberi Aç",281);
             Text("Tercihler bu cihazda saklanır.",351,13);
