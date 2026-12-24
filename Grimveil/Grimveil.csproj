@@ -5,6 +5,8 @@
 <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
 <ApplicationTitle>Grimveil</ApplicationTitle><ApplicationId>com.grimveil.dusk</ApplicationId>
 <ApplicationVersion>21</ApplicationVersion><ApplicationDisplayVersion>1.20</ApplicationDisplayVersion>
+<Version>1.20.0</Version>
+<PackageVersion>1.20.0</PackageVersion>
 </PropertyGroup>
 <PropertyGroup Condition="'$(TargetFramework)'=='net11.0-windows10.0.19041.0'">
 <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
