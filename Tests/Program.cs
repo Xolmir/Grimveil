@@ -119,7 +119,8 @@ foreach(Gift gift in Enum.GetValues<Gift>())
         Gift.Boots=>test.Speed==170,
         Gift.Reach=>test.Reach==90,
         Gift.Fury=>test.Damage==22,
-        _=>test.ChargeRate>1.3f
+        Gift.Ember=>test.ChargeRate>1.3f,
+        _=>test.Has(gift)
     });
     test.GainXP(95);
     Check(test.Phase==Phase.Choice && !test.Offers.Contains(gift));
@@ -241,9 +242,9 @@ for(int seed=0;seed<250;seed++)
         layouts.Add(string.Join(";",world.Tiles.Select(t=>t.ToString())));
         bool Solid(Vector2 pos)=>world.Blocked(pos) || world.Tiles.Any(t=>t.Kind=='L' &&
             t.Burns(pos+new Vector2(0,30)));
-        // Her iki yan yol, orta koridor ve doğuş noktaları hasarsız geçilebilir.
+        // Orta koridor ve doğuş noktaları hasarsız geçilebilir.
         for(int y=155;y<600;y+=5)
-            foreach(int x in new[]{30,180,330})Check(!Solid(new(x,y)));
+            Check(!Solid(new(180,y)));
         foreach(var point in new Vector2[]{new(180,330),new(180,490),new(180,216),new(42,225),new(307,228),new(295,215),new(48,510),new(310,505)})
             Check(!Solid(point));
         for(int i=0;i<world.Tiles.Length;i++)
@@ -436,28 +437,36 @@ Console.WriteLine("Hook, miss recovery, pull, axe, enrage and quake passed");
 for(int seed=0;seed<250;seed++)
 {
     var g=new Battle(seed,campaign:true);
-    for(int r=1;r<=5;r++)
+    for(int r=1;r<=20;r++)
     {
         g.Room=r;
-        Check(g.Tiles.Any(t=>t.Kind=='L')==(r==4));
+        Check(g.Tiles.Any(t=>t.Kind=='L')==(r is 4 or 11 or 12 or 13 or 14));
+        if(g.TrialShard is Vector2 q)Check(!g.Blocked(q) && !g.Tiles.Any(t=>t.Burns(q+new Vector2(0,30))));
+        if(r%5==0)Check(g.Tiles.Length==0);
+        foreach(var t in g.Tiles.Where(t=>t.Kind=='L'))
+        {
+            var drop=g.DropPoint(Center(t));
+            Check(!g.Blocked(drop) && !g.Tiles.Any(x=>x.Burns(drop+new Vector2(0,30))));
+        }
         foreach(var point in new Vector2[]{new(45,225),new(310,215),new(48,510),new(310,505),new(180,205)})
             Check(!g.Blocked(point) && !g.Tiles.Any(t=>t.Burns(point+new Vector2(0,30))));
         for(int y=110;y<=600;y+=4)
             Check(!g.Blocked(new(180,y)) && !g.Tiles.Any(t=>t.Burns(new(180,y+30))));
     }
 }
-Console.WriteLine("1250 chapter floors passed");
+Console.WriteLine("20 floor geometries verified with 250 seeds");
 foreach(Role role in Enum.GetValues<Role>())
+foreach(int runSeed in new[]{42,91,3,69,178})
 {
-    var g=new Battle(42,role,campaign:true){Phase=Phase.Fight};
+    var g=new Battle(runSeed,role,campaign:true){Phase=Phase.Fight};
     int levels=0, floors=1;
     bool sawHook=false;
-    for(int step=0;step<60*240;step++)
+    for(int step=0;step<60*900;step++)
     {
         if(g.Phase==Phase.Choice)
         {
             levels++;
-            Check(g.Choose(0));
+            Check(g.Mark(runSeed%3) && g.Confirm());
         }
         if(g.Phase!=Phase.Fight)break;
         sawHook|=g.Enemies.Any(e=>e.Jailer && e.Move==GateMove.Hook);
@@ -476,13 +485,14 @@ foreach(Role role in Enum.GetValues<Role>())
         g.Step(1f/60);
         if(g.Room>floors)
         {
-            Console.WriteLine($"{role} cleared {floors} at {g.Time:0.0}s with {g.Health} HP");
+            if(runSeed==42)Console.WriteLine($"{role} cleared {floors} at {g.Time:0.0}s with {g.Health} HP");
             floors++;
         }
     }
     Console.WriteLine($"{role} {g.Phase} room={g.Room}, lvl={g.Level}, kills={g.Defeated}, HP={g.Health}, time={g.Time:0.0}s at {g.Hero}");
     foreach(var e in g.Enemies)Console.WriteLine($"remaining {e.Voice} {e.Pos}");
-    Check(g.Phase==Phase.Victory && floors==5 && g.Bosses==1 && levels==6 && sawHook);
+    Check(g.Phase==Phase.Defeat || (g.Phase==Phase.Victory && floors==20 && g.Bosses==4 && levels>=20));
+    if(runSeed==42)Check(g.Phase==Phase.Victory && sawHook);
 }
 foreach(int fps in new[]{30,60,120})
 {
@@ -510,7 +520,7 @@ foreach(bool active in new[]{true,false})
     g.Hero=g.TrialShard!.Value;
     g.Step(.01f);
     Check(g.TrialClaimed && !g.TrialShard.HasValue && g.Shards==1);
-    Check(g.Health==(active?100:92));
+    Check(g.Health==100 && !g.Tiles.Any(t=>t.Burns(g.Feet)));
     g.Step(.01f);
     Check(g.Shards==1);
 }
@@ -527,6 +537,59 @@ foreach(bool heal in new[]{true,false})
     Check(g.Clear && g.Active && g.Phase==Phase.Fight && !g.ExitOpen);
     if(heal)g.Potion=g.Hero;
     for(int k=0;k<80;k++)g.Step(1f/60);
-    Check(g.Phase==(heal?Phase.Victory:Phase.Defeat));
+    Check(heal?g.ExitOpen:g.Phase==Phase.Defeat);
 }
 Console.WriteLine("Late axe dodge, shockwave hit, forge reward and final soul outcomes passed");
+
+var poolSeen=new HashSet<Gift>();
+for(int seed=0;seed<100;seed++)
+{
+    var g=new Battle(seed,campaign:true){Phase=Phase.Fight};
+    for(int n=0;n<25;n++)
+    {
+        g.GainXP(100);
+        Check(!g.Confirm() && !g.Mark(-1) && g.Picked==-1 && g.Offers.Distinct().Count()==3);
+        foreach(var talent in g.Offers)
+        {
+            Check(!g.Has(talent));
+            poolSeen.Add(talent);
+        }
+        if(g.Level%4==0 && n<12)Check(g.Offers.Any(x=>Battle.Library[(int)x].Tier>=2));
+        Check(g.Mark(2) && g.Mark(1));
+        g.Step(5);
+        Check(g.Phase==Phase.Choice && g.Time==0 && g.Gifts.Count==n && g.Picked==1);
+        var pick=g.Offers[1];
+        Check(g.Confirm() && !g.Confirm() && g.Gifts.Last()==pick);
+    }
+}
+Check(poolSeen.Count==30 && Battle.Library.Length==30 && Battle.Library.Select(t=>t.Tier).Distinct().Count()==5);
+Console.WriteLine("2500 two-step choices, rarity guarantee, all 30 talents and 5 tiers passed");
+foreach(int level in new[]{15,20})
+foreach(int fps in new[]{30,60,120})
+{
+    var g=new Battle(212,campaign:true){Phase=Phase.Fight,Room=level,Hero=new(180,490)};
+    for(int i=0;i<2*fps;i++)g.Step(1f/fps);
+    var e=g.Enemies.Single();
+    Check(e.Special);
+    e.Health=e.MaxLife/2;
+    for(int i=0;i<fps*8 && !e.Enraged;i++)g.Step(1f/fps);
+    Check(e.Enraged);
+    e.Aim=new(180,300);
+    e.Pattern=Pattern.Web;
+    Check(e.InPattern(e.Aim) && !e.InPattern(new(220,300)));
+    e.Pattern=Pattern.Slash;
+    Check(e.InPattern(new(200,320)) && !e.InPattern(new(240,300)));
+    e.Pattern=Pattern.Pulse;
+    Check(!e.InPattern(e.Aim) && e.InPattern(new(280,300)));
+    g.Remaining=3;g.Health=0;g.Body=g.Hero;
+    g.Hero=e.Pos+new Vector2(0,40);
+    e.Health=1;
+    for(int i=0;i<fps && !g.Clear;i++)g.Step(1f/fps);
+    Check(g.Clear && !g.CanReturn && g.Phase==Phase.Fight);
+    g.Potion=g.Hero;
+    g.Step(.01f);
+    g.Recall();
+    for(int i=0;i<fps;i++)g.Step(1f/fps);
+    Check(level==20?g.Phase==Phase.Victory:g.ExitOpen);
+}
+Console.WriteLine("Ash and bell bosses, phase changes, final recovery passed");

@@ -1,6 +1,6 @@
-GRIMVEIL 1.15  /  Okul sunumu
+GRIMVEIL 1.16  /  Okul sunumu
 
-Yıkılmış Avlu (5 kat) veya Prova (3 kat) → Muhafız veya Kül Avcısı → Yadigârlar → Yola Çık.
+Son Çan (20 kat) veya Prova (3 kat) → Muhafız veya Kül Avcısı → Yadigârlar → Yola Çık.
 Muhafız 100 canla başlar. Ruh hâlinde vuruşları sıradan düşmanların hareketini 0,3 sn durdurur.
 Kül Avcısı 70 canla başlar. Yay kullanır. Ruh hâlinde hareket ederken 2,4 sn arayla ileri atılır.
 Beş yadigârın avantajı ve bedeli seçim ekranında görünür. Yadigârsız da başlayabilirsin.
@@ -10,7 +10,7 @@ Parmağını sürükleyerek hareket et. Menzildeki düşmana otomatik saldırır
 YIKILMIŞ AVLU · İLK MÜHÜR
 
 I  YIKILMIŞ AVLU
-Dört keşişi yen. Üçüncü keşişte ilk seviye seçimi gelir. Kuzey yolundan ilerle.
+Dört keşişi yen. Üçüncü keşişte ilk seviye seçimi gelir. Karta dokunup Seçimi Onayla düğmesine bas. Kuzey yolundan ilerle.
 
 II  SU KEMERİ
 Mor büyücü uzaktan nişan alır. Işın sabitlendiğinde yana kaç. Üç keşişe de dikkat et.
@@ -21,14 +21,24 @@ Yakalanırsan çekiş biter bitmez balta çemberinden çık.
 
 IV  KIZGIN DÖKÜMHANE
 İki keşiş, bir diriltici ve bir büyücüyle savaş. Yeşil diriltici bir keşişi geri getirebilir.
-Lav üstündeki mühür isteğe bağlıdır. Bir kez alınır, tur boyunca +3 temel hasar verir.
+4, 9, 14 ve 19. katların sağındaki güvenli sahanlıkta +3 hasar mührü var. Mühür Ustası ile her biri +6 verir.
 Ruh uçarken lavdan zarar görmez. Katı terk edince mührü geri alamazsın.
 
 V  CELLAT MEYDANI
 Kapı Celladı 820 canla başlar. Zincir sabit doğrultudadır. Kaçarsan 1,7 sn açık verir.
 Yakalanırsan balta inmeden uzaklaş. Yarı canın altındaki artçı halkanın merkezi güvenlidir.
 Ruh formunda son darbe turu hemen bitirmez. Canın sıfırsa şişe ara. Mühür can vermez.
-Zaferde ilk mühür kırılır. Beşinci kat bu sürümün sonudur.
+İlk mührü kırıp kuzeye ilerle.
+
+VI–X  KAR GEÇİDİ
+Buz Bekçisi hücumdan sonra dar bir buz izi bırakır. Ayaktayken seni yavaşlatır. Ruh etkilenmez.
+
+XI–XV  KÜL OVASI
+Kül Dokumacısı lav şeritleri ve gökten düşen korlarla saldırır. Uyarılardan çık. Yarı canda yer değiştirir.
+
+XVI–XX  SESSİZ ZİRVE
+Kızıl Hükümdar son çanın altında mühürleri, çapraz kesikleri ve ortası güvenli dalgayı kullanır.
+Yarı canda ruhu bedeninden kopar. Son darbeyi indirince dört mühür açılır. Finalden sonra istatistikleri görmek için dokun.
 
 PROVA · ÖNCEKİ ÜÇ KAT
 
@@ -48,7 +58,10 @@ Yarı cana inince zirveye çekilir. Orta yoldan yaklaş.
 
 DENEYİM VE YÜKSELTMELER
 Sıradan düşmanlar 40, Buz Bekçisi 60 deneyim verir. Diriltilenler ikinci kez deneyim vermez.
-Her 100 deneyimde temel hasar 1 artar ve aynı anda üç güçten biri seçilir.
+Her 100 deneyimde temel hasar 1 artar. Bir kartı işaretleyip değiştirebilir, sonra ayrı düğmeyle onaylayabilirsin.
+30 güç bulunur. Renkler sıradan, sıra dışı, nadir, destansı ve efsanevi kademelerini gösterir.
+Dördün katı olan seviyelerde havuzda varsa en az bir nadir veya daha yüksek seçenek gelir.
+Karakter ve sonuç ekranında güç listesinin sağ ve sol yanına dokunarak sayfa değiştir.
 Seçim sırasında savaş ve ruh saati durur. İlk seçimi ilk kattaki üçüncü düşmanda göster.
 Kat geçişi bağımsızdır. Sv alanında karakteri, yadigârı ve güçleri incele.
 Boss saldırıyı bitirince yaklaşık bir saniye açık verir. Bu sırada yaklaş ve karşılık ver.
@@ -68,7 +81,7 @@ Ayarlar yalnız ses tercihini saklar. Prova seçeneği önceki üç katlık okul
 
 KAYNAK
 Visual Studio ile Grimveil.sln dosyasını aç.
-GateChapter.cs katlar ve Cellat saldırıları. GateView.cs saldırı uyarıları. Battle.cs savaş, engeller ve odalar. ArenaView.cs çizim ve dokunma. Landscape.cs arazi ve karakterler. Loadout.cs karakter ve yadigâr seçimi. Panels.cs menüler ve istatistikler. AudioBank.cs sesler.
+Talents.cs güçler ve nadirlikler. Summit.cs haritalar ve yeni bosslar. SummitView.cs final ve arazi. GateChapter.cs katlar ve Cellat saldırıları. GateView.cs saldırı uyarıları. Battle.cs savaş, engeller ve odalar. ArenaView.cs çizim ve dokunma. Landscape.cs arazi ve karakterler. Loadout.cs karakter ve yadigâr seçimi. Panels.cs menüler ve istatistikler. AudioBank.cs sesler.
 .NET 11 ve MAUI Android ile dotnet build Grimveil/Grimveil.csproj
 Oyun mantığı testleri için dotnet run --project Tests
 

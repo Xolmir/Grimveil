@@ -23,21 +23,35 @@ public partial class ArenaView
         Text(value,y,14,bone,322);
         ink.TextAlign=G.Paint.Align.Center;
     }
+    int powerPage;
+    int PowerPages=>Math.Max(1,(game.Gifts.Count+4)/5);
+    bool PagePowers(Vector2 p)
+    {
+        if(PowerPages==1 || p.Y<372 || p.Y>495)return false;
+        powerPage=(powerPage+(p.X<180?PowerPages-1:1))%PowerPages;
+        Invalidate();
+        return true;
+    }
     void Powers(bool detail)
     {
         Bar(37,372,286,1,"#846853");
-        Text(relicNames[(int)game.Relic]+(game.Shards>0?"    ·    Mühür +"+game.Shards*3:""),391,13,gold);
+        Text(relicNames[(int)game.Relic]+(game.Shards>0?"   ·   +"+game.Shards*(game.Has(Gift.Forge)?6:3):""),390,12,gold);
+        if(PowerPages>1)
+        {
+            Text("‹",392,18,bone,43);
+            Text($"{powerPage+1}/{PowerPages}   ›",390,12,bone,301);
+        }
         if(detail && game.Relic!=Relic.None)
             Text(boons[(int)game.Relic]+"  /  "+costs[(int)game.Relic],408,10,bone);
         if(game.Gifts.Count==0)Text("Henüz bir güç seçilmedi",437,13);
-        for(int i=0;i<game.Gifts.Count;i++)
+        for(int i=powerPage*5;i<Math.Min(game.Gifts.Count,powerPage*5+5);i++)
         {
             int n=(int)game.Gifts[i];
-            float y=game.Gifts.Count>3?421+13.5f*i:434+24*i;
+            float y=426+15*(i%5);
             Rune(game.Gifts[i],40,y-9,game.Gifts.Count>3?1.55f:2.2f);
             ink.TextAlign=G.Paint.Align.Left;
-            Text(giftNames[n],y,11,jade,66);
-            if(detail)Text(giftEffects[n],y,9.5f,bone,157);
+            Text(giftNames[n],y,11,Rarity(game.Gifts[i]),62);
+            Text(giftEffects[n],y,9.5f,bone,157);
             ink.TextAlign=G.Paint.Align.Center;
         }
     }
@@ -59,7 +73,7 @@ public partial class ArenaView
     {
         var g=game;
         bool win=g.Phase==Phase.Victory;
-        Panel(win?(g.Campaign?"İlk mühür kırıldı":"Zirveye ulaştın"):"Yolculuk sona erdi",
+        Panel(win?(g.Campaign?"Vadi özgür":"Zirveye ulaştın"):"Yolculuk sona erdi",
             $"Kat {g.Room} / {g.FloorCount}   ·   Seviye {g.Level}   ·   {(int)g.Time/60:00}:{(int)g.Time%60:00}");
         Pair("Düşman  /  Boss",$"{g.Defeated-g.Bosses}  /  {g.Bosses}",150);
         Pair("Verilen hasar",g.DamageDone.ToString(),179);
@@ -77,7 +91,7 @@ public partial class ArenaView
     {
         if(page==2)
         {
-            Panel("Emeği geçenler","GRIMVEIL   /   1.15");
+            Panel("Emeği geçenler","GRIMVEIL   /   1.16");
             Text("Tasarım ve proje",164,13,gold);
             Heading("Xolmir",195,22);
             Text("İlham kaynakları",236,13,gold);
@@ -92,7 +106,7 @@ public partial class ArenaView
         }
         else if(page==1)
         {
-            Panel("Ayarlar","GRIMVEIL   /   1.15");
+            Panel("Ayarlar","GRIMVEIL   /   1.16");
             ActionLabel(audio.Muted?"Ses kapalı":"Ses açık",201);
             ActionLabel("Rehberi Aç",281);
             Text("Tercihler bu cihazda saklanır.",351,13);

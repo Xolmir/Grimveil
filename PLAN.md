@@ -1,6 +1,6 @@
 # Grimveil · Geliştirme listesi
 
-24 Aralık 2026 · 09.30 okul sunumu · Telefondaki sürüm 1.14 · Bilgisayardaki sürüm 1.15
+24 Aralık 2026 · 09.30 okul sunumu · Telefondaki sürüm 1.15 · Bilgisayardaki sürüm 1.16
 
 ## Mevcut temel
 
@@ -61,7 +61,7 @@ Her aşamada önceki çalışan paketi koru. Önerilen kesim saati 08.00. Sonras
 ### B1 · Tur başlangıcı ve ödüller
 - [x] Ana menüden karakter, ardından başlangıç yadigârı seçimi. Karakterlere farklı pasifler ve ruh yetenekleri ver.
 - [x] Judas’ın Bedeli, Kırık Taç, Vampirin Dişi ve diğer yadigârları dengeli kombinasyonlarla ekle.
-- [x] Her 100 deneyimde savaş hemen durur. Dokuz güçten üç farklı seçenek gelir. Seçim yapılınca aynı yerden devam edilir.
+- [x] Her 100 deneyimde savaş hemen durur. 30 güçten üç farklı seçenek gelir. Karta dokunup ardından onaylamak gerekir. Seçim yapılınca aynı yerden devam edilir.
 - [x] Bosslar bazen can, bazen güçlendirme düşürsün. Son Direniş sırasında ödülü toplamak için zaman kalsın.
 
 - [x] İlk öneri iki karakter. Muhafız yakın dövüş ve zincirle alan kontrolünde, Kül Avcısı menzilli saldırı ve ruh atılımında öne çıksın. Seçim ekranında hareketli önizleme, silah, temel değerler ve ruh yeteneği göster.
@@ -70,24 +70,15 @@ Her aşamada önceki çalışan paketi koru. Önerilen kesim saati 08.00. Sonras
 
 - [ ] Telefon provasında iki seçim ekranını, aynı odada seviye atlamayı, ruh süresinin donmasını, bossların ölüm karelerini ve sesleri dene.
 
-### B2 · Bölgeler ve düşmanlar
-- [ ] Önerilen düzen 4 bölge × 5 kat. Yıkılmış Avlu, Kar Geçidi, Kül Ovası ve Sessiz Zirve. 5, 10, 15 ve 20. katlarda farklı bosslar.
-- [ ] Her bölgede farklı açık alan, hava, zemin tehlikesi ve düşman kombinasyonu. Bazı katlarda lav hiç olmasın.
-- [ ] Elitlere okunabilir özel yetenekler, her türe özgü ölüm sesi, diriltmeye ayrı ses ve efekt, eksik yön ve hareket kareleri ekle.
-- [ ] Boss başına farklı siluet, en az iki ayırt edilebilir saldırı ve karşı saldırı fırsatı tasarla.
-
-- [x] 1–5. katlar. Yıkılmış Avlu, Su Kemeri, Zincir Nöbeti, Kızgın Dökümhane ve Cellat Meydanı.
-- [x] Üçüncü katta Zincir Nöbetçisi, dördüncü katta isteğe bağlı lav mührü, beşinci katta zincir, balta ve artçı halka kullanan Kapı Celladı.
-- [x] Muhafız ve Kül Avcısı ile beş kat otomatik tamamlandı. 250 tohumda beş katın doğuşları ve merkezi yol denetlendi. Önceki üç kat Prova menüsünde korunuyor.
-- [ ] Cihazda kanca ve balta işaretlerini, 5. kattaki şok dalgasını, altı güç satırının yerleşimini ve sesleri doğrula.
-- [ ] Sonraki beşli için Kar Geçidi ve Buz Bekçisi.
-- [ ] Boss önerileri sırasıyla zincirle çeken Kapı Celladı, hücum eden Buz Bekçisi, lav yolları açan Kül Dokumacısı ve son mührü koruyan Kızıl Hükümdar. Her zafer bir mührü kırsın.
-- [ ] Yerleşimde bölgeye uygun doğal engel kümeleri seç. Giriş, çıkış ve ödüle hasarsız yürünebilen rota, büyücülere erişim ve boss saldırılarından kaçış alanı doğrulansın.
-
-#### 20. kat · Son Çan arenası
-- [ ] Ayrı çizilmiş, kar ve külün savrulduğu dairesel bir zirve. Dört kırık mühür çevrede, dev bir çatlak çan merkezde asılı. Kenarlardan vadi görünür. Savaş alanında rastgele duvar bulunmaz.
-- [ ] Hükümdar ilk evrede dört mührü sırayla uyandırır. Her çan darbesinden önce yerde güvenli geçitler görünür. İkinci evrede tacını geride bırakıp ruhuyla savaşır.
-- [ ] Ruhla veya bedende bitirilebilen son darbe, zincirlerin kopması, vadinin aydınlanması ve hikâye finali. Sıfır candaki oyuncuya ödülü toplaması için kalan süreyi ver.
+### B2 · Son Çan
+- [x] Dört bölge ve 20 kat. Üç katlık Prova ayrı oynanabilir.
+- [x] 5. katta Kapı Celladı, 10. katta Buz Bekçisi, 15. katta Kül Dokumacısı, 20. katta Kızıl Hükümdar.
+- [x] Yeni ortamlar, kenarlardan uzanan hendekler, taş duvarlar ve lav kanalları. Boss meydanları engellerden arındırıldı.
+- [x] 4, 9, 14 ve 19. katlarda güvenli alanda +3 hasar mührü. Şişeler ve düşen mühürler için güvenli zemin kontrolü.
+- [x] Son Çan meydanında iki aşamalı final, ruh ayrılması, dört mührün açılması ve kapanış.
+- [x] 30 güç, beş nadirlik rengi, kartı işaretleme ve ayrı onay. 2.500 otomatik seçim ve iki karakterle on tam tur.
+- [ ] Gerçek telefonda seçim ekranını, özellikle sürüklerken açıldığında onayı, tüm arazi kenarlarını ve finali kontrol et.
+- [ ] Son kat dengesini değerlendir. Otomatik turlar yüksek canla sonuçlandı.
 
 ### B3 · Hikâye, kayıtlar ve anıtlar
 - [ ] Hikâye önerisinde vadinin ölüleri zirvedeki çana zincirlenmiştir. Şövalye kendi ruhunu bedenden ayırabilen son muhafızdır. Dört mührü kırmak için yükselir. 20. katta zinciri koparıp vadiyi özgür bırakır. Son anıt ve yeni bir başlangıç yadigârı açılır.

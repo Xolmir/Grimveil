@@ -57,7 +57,7 @@ public partial class ArenaView
 
     void GateHeading()
     {
-        var e=game.Enemies.Find(x=>x.Executioner||x.Jailer);
+        var e=game.Enemies.Find(x=>x.Elite||x.Jailer);
         if(e==null)
         {
             if(game.Arrival>0 && game.Campaign && !game.Clear)
@@ -69,27 +69,29 @@ public partial class ArenaView
         }
         float y=48-edge;
         Bar(45,y,270,39,"#e50f1018");
-        Text(e.Jailer?"Zincir Nöbetçisi":"Kapı Celladı",y+16,13,bone);
-        float fill=Math.Clamp(e.Health/(e.Jailer?180f:Enemy.GateHealth),0,1);
+        Text(e.Jailer?"Zincir Nöbetçisi":e.Executioner?"Kapı Celladı":e.King?"Kızıl Hükümdar":game.FloorName(game.Room),y+16,13,bone);
+        float fill=Math.Clamp((float)e.Health/e.MaxLife,0,1);
         Bar(56,y+23,248,6,"#513231");
         Bar(56,y+23,248*fill,6,e.Enraged?"#ff902c":"#c94b37");
-        if(e.Executioner)Bar(179,y+22,2,8,gold);
+        if(e.Boss)Bar(179,y+22,2,8,gold);
         string caption=e.Windup>0?e.Move switch
         {
             GateMove.Hook=>"ZİNCİR",
             GateMove.Cleave=>"BALTA",
             _=>"ARTÇI HALKA"
         }:e.Missed && e.Recovery>0?"ZİNCİR BOŞTA":"";
+        if(e.Ram || e.Special)caption=e.Windup<=0?"":e.Ram?(e.Rush?"BUZ HÜCUMU":"KALKAN"):
+            e.Pattern switch{Pattern.Web=>"LAV YOLLARI",Pattern.Meteors=>"KÜL YAĞMURU",Pattern.Pulse=>"ÇAN DALGASI",Pattern.Bells=>"MÜHÜRLER",_=>"ÇAPRAZ KESİK"};
         if(caption.Length>0)
         {
             Text(caption,y+57,12,dark);
             Text(caption,y+56,12,e.Windup>0?"#ffd098":jade);
         }
-        if(e.Windup>0)
+        if(e.Windup>0 && !e.Ram)
         {
             ink.Color=Tint("#101018");
             c.DrawCircle(game.Hero.X,game.Hero.Y,5,ink);
-            ink.Color=Tint(e.InGateAttack(game.Hero)?blood:jade);
+            ink.Color=Tint((e.Special?e.InPattern(game.Hero):e.InGateAttack(game.Hero))?blood:jade);
             c.DrawCircle(game.Hero.X,game.Hero.Y,3,ink);
         }
     }

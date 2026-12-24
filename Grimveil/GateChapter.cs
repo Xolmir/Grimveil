@@ -30,33 +30,42 @@ public partial class Enemy
 public partial class Battle
 {
     public readonly bool Campaign;
-    public int FloorCount=>Campaign?5:3;
+    public int FloorCount=>Campaign?20:3;
     public float Arrival=1.8f;
-    static readonly string[] Gates=["Yıkılmış Avlu","Su Kemeri","Zincir Nöbeti","Kızgın Dökümhane","Cellat Meydanı"];
+    static readonly string[] Gates=["Yıkılmış Avlu","Su Kemeri","Zincir Nöbeti","Kızgın Dökümhane","Cellat Meydanı",
+        "İlk Kar","Donmuş Hendek","Buz Surları","Ay Mezarlığı","Buz Bekçisi",
+        "Kül Ovası","Yarık","Köz Köprüsü","Kara Ocak","Kül Dokumacısı",
+        "Sessiz Zirve","Terk Edilmiş Yol","Kırık Yemin","Son Eşik","Son Çan"];
     static readonly string[] Practice=["Kül Geçidi","Ay Mezarlığı","Kızıl Zirve"];
     public string FloorName(int room)=>(Campaign?Gates:Practice)[room-1];
-    enum Foe { Monk, Mage, Necro, Jailer, Executioner }
+    enum Foe { Monk, Mage, Necro, Jailer, Executioner, Ram, Weaver, King }
     static readonly Foe[][] Waves=[
         [Foe.Monk,Foe.Monk,Foe.Monk,Foe.Monk],
         [Foe.Monk,Foe.Mage,Foe.Monk,Foe.Monk],
         [Foe.Monk,Foe.Monk,Foe.Jailer],
         [Foe.Monk,Foe.Necro,Foe.Mage,Foe.Monk],
-        [Foe.Executioner]];
+        [Foe.Executioner],
+        [Foe.Mage,Foe.Monk,Foe.Monk],
+        [Foe.Monk,Foe.Mage,Foe.Mage,Foe.Monk],
+        [Foe.Monk,Foe.Necro,Foe.Jailer],
+        [Foe.Mage,Foe.Monk,Foe.Necro,Foe.Monk],
+        [Foe.Ram],
+        [Foe.Monk,Foe.Mage,Foe.Monk,Foe.Mage],
+        [Foe.Necro,Foe.Monk,Foe.Monk,Foe.Mage],
+        [Foe.Monk,Foe.Mage,Foe.Jailer],
+        [Foe.Mage,Foe.Monk,Foe.Mage,Foe.Necro],
+        [Foe.Weaver],
+        [Foe.Monk,Foe.Mage,Foe.Necro,Foe.Monk],
+        [Foe.Mage,Foe.Monk,Foe.Monk,Foe.Mage],
+        [Foe.Mage,Foe.Necro,Foe.Monk,Foe.Jailer],
+        [Foe.Monk,Foe.Mage,Foe.Necro,Foe.Jailer],
+        [Foe.King]];
     static readonly Vector2[] Entrances=[new(45,225),new(310,215),new(48,510),new(310,505)];
     public float PullTime;
     Vector2 pullStart,pullEnd;
     public bool TrialClaimed;
-    // Dökümhanede lavın içinde isteğe bağlı bir mühür var.
-    public Vector2? TrialShard
-    {
-        get
-        {
-            if(!Campaign || Room!=4 || TrialClaimed)return null;
-            foreach(var t in Tiles)
-                if(t.Kind=='L')return new(t.X+t.W*.5f,t.Y+t.H*.5f);
-            return null;
-        }
-    }
+    // Mühür güvenli bir taş sahanlıktadır.
+    public Vector2? TrialShard=>Campaign && !TrialClaimed && Room%5==4?new(290,350):null;
 
     void SpawnGateWave(float dt)
     {
@@ -70,10 +79,18 @@ public partial class Battle
             Foe.Mage=>new(pos,false){Mage=true,Health=55},
             Foe.Necro=>new(pos,false){Necro=true,Health=78},
             Foe.Jailer=>new(new(180,205),false){Jailer=true,Health=180,Cooldown=.55f},
+            Foe.Ram=>new(new(180,204),true){Health=1650,Cooldown=.7f},
+            Foe.Weaver=>new(new(180,208),true){Boss=true,Weaver=true,Health=2650,Cooldown=.9f},
+            Foe.King=>new(new(180,214),true){Boss=true,King=true,Health=4200,Cooldown=.95f},
             Foe.Executioner=>new(new(180,224),true){Boss=true,Executioner=true,Health=Enemy.GateHealth,Cooldown=.75f},
             _=>new(pos,false){Health=40+Room*6}
         };
-        if(enemy.Executioner || enemy.Jailer)Sound?.Invoke("roar");
+        if(!enemy.Elite && Room>5)
+        {
+            enemy.Health+=enemy.Jailer?Room*20:enemy.Caster?Room*7:Room*3;
+        }
+        enemy.MaxLife=enemy.Health;
+        if(enemy.Elite || enemy.Jailer)Sound?.Invoke("roar");
         Enemies.Add(enemy);
         spawned++;
         spawn=Room switch{1=>1.85f,2=>2,3=>1.5f,_=>1.65f};

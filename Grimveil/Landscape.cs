@@ -7,6 +7,7 @@ public partial class ArenaView
     readonly G.Rect[] landscapes=[new(1,0,511,1024),new(513,0,1023,1024),new(1025,0,1535,1024)];
     G.Bitmap? ground;
     Battle.Tile[]? cachedTiles;
+    int cachedRoom;
     readonly G.Rect molten=new();
     void BakeGround()
     {
@@ -20,42 +21,18 @@ public partial class ArenaView
         c.Translate(left,top);
         c.Scale(scale,scale);
         box.Set(0,-edge,360,640+edge);
-        int index=g.Campaign?g.Room switch{1=>0,2=>0,3=>1,4=>1,_=>2}:g.Room-1;
-        bool gate=g.Campaign && g.Room!=1 && g.Room!=3;
-        c.DrawBitmap(art[gate?"gates":"passes"],landscapes[index],box,null);
+        var (key,index)=!g.Campaign?("passes",g.Room-1):g.Room switch
+        {
+            1=>("passes",0),2=>("gates",0),3=>("passes",1),4=>("gates",1),5=>("gates",2),
+            6 or 8 or 10=>("peaks",0),7 or 9=>("passes",1),
+            12 or 14=>("gates",1),11 or 13 or 15=>("peaks",1),
+            16 or 18=>("passes",2),17 or 19=>("peaks",0),_=>("peaks",2)
+        };
+        cachedRoom=g.Room;
+        c.DrawBitmap(art[key],landscapes[index],box,null);
         foreach(var t in g.Tiles)
         {
-            float x=t.X,y=t.Y+30,w=t.W,h=t.H;
-            if(t.Kind=='L')
-            {
-                pixels.FilterBitmap=true;
-                pixels.SetColorFilter(null);
-                box.Set(x-13,y-6,x+w+13,y+h+6);
-                c.DrawBitmap(art["terrain"],terrain[1],box,pixels);
-                // Doku şeritleri ayak testindeki kırık kenarlar arasında kalır.
-                for(int j=0;j<12;j++)
-                {
-                    float u=(j+.5f)/12, l=x+j*w/12, a=t.Rim(u,false), b=t.Rim(u,true);
-                    molten.Set(640+j*47,691,687+j*47,750);
-                    box.Set(l,a,l+w/12+.1f,b);
-                    c.DrawBitmap(art["terrain"],molten,box,pixels);
-                }
-                pixels.FilterBitmap=false;
-                continue;
-            }
-            bool wall=t.Kind=='B';
-            if(wall)box.Set(x-3,y-20,x+w+3,y+h+2);
-            else box.Set(x-7,y-5,x+w+7,y+h+6);
-            pixels.FilterBitmap=true;
-            pixels.SetColorFilter(null);
-            c.DrawBitmap(art["terrain"],terrain[wall?0:1],box,pixels);
-            pixels.FilterBitmap=false;
-            for(int j=0;j<10;j++)
-            {
-                float px=x+(j*31+t.Y)%w,py=y+h+2+j*j%11;
-                Bar(px,py,2+j%4,2,"#82090913");
-                Bar(px,py-1,2+j%3,1,g.Room==(g.Campaign?3:2)?"#aa9daaba":"#aa786759");
-            }
+            Masonry(t);
         }
         cachedTiles=g.Tiles;
         c=screen;
@@ -64,13 +41,13 @@ public partial class ArenaView
     void Floor()
     {
         var g=game;
-        if(ground==null || ground.Width!=Width || ground.Height!=Height || cachedTiles!=g.Tiles)BakeGround();
+        if(ground==null || ground.Width!=Width || ground.Height!=Height || cachedTiles!=g.Tiles || cachedRoom!=g.Room)BakeGround();
         box.Set(-left/scale,-edge,360+left/scale,640+edge);
         c.DrawBitmap(ground!,null,box,null);
         foreach(var t in g.Tiles)
             if(t.Kind=='L')for(int i=0;i<4;i++)
                 Bar(t.X+(i+.5f)*t.W/4,t.Y+42-(g.Time*16+i*7)%22,1,2,"#ffc679");
-        bool snow=g.Room==(g.Campaign?3:2);
+        bool snow=g.Campaign?g.Room is >=6 and <=10 || g.Room is 17 or 19:g.Room==2;
         for(int j=0;j<(snow?84:26);j++)
         {
             float depth=1+j%4*.4f;
@@ -110,7 +87,7 @@ public partial class ArenaView
             else if(e.Swing>0)frame=e.Move==GateMove.Hook?5:7;
             else if(e.Missed && e.Recovery>0)frame=10;
         }
-        var atlas=art[chained?"warden":e.Boss?"monarch":"frost"];
+        var atlas=art[e.Weaver?"weaver":chained?"warden":e.Boss?"monarch":"frost"];
         int col=frame%4,rowId=frame/4;
         cell.Set(col*atlas.Width/4,rowId*atlas.Height/4,(col+1)*atlas.Width/4,(rowId+1)*atlas.Height/4);
         float h=e.Executioner?108:e.Jailer?72:e.Boss?100:88;
@@ -127,6 +104,14 @@ public partial class ArenaView
         pixels.FilterBitmap=true;
         pixels.SetColorFilter(null);
         c.DrawBitmap(atlas,cell,box,pixels);
+        if(e.King && e.Enraged && fade==0)
+        {
+            pixels.SetColorFilter(ghost);
+            pixels.Alpha=125;
+            c.DrawBitmap(atlas,cell,box,pixels);
+            pixels.SetColorFilter(null);
+            pixels.Alpha=255;
+        }
         if(e.Flash>.16f && fade==0)
         {
             pixels.SetColorFilter(ghost);
