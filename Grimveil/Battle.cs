@@ -284,6 +284,7 @@ public partial class Battle
         Phase=Phase.Fight;
         Sound?.Invoke("chime");
         if(XP>=100)GainXP(0);
+        if(Phase==Phase.Fight && CanReturn)StartReturn();
         return true;
     }
     public bool NextRoom()
@@ -649,6 +650,8 @@ public partial class Battle
             Potion = null;
             Sound?.Invoke("heal");
         }
+        // Sıfır candaki ruhun şişeye ulaşmasına izin ver.
+        if(CanReturn){StartReturn();return;}
         if(Room==FloorCount && Clear && !Active && Health>0)
         {
             if(!Campaign && Potion.HasValue)Heal(Has(Gift.Reprieve)?45:30);

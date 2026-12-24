@@ -32,7 +32,7 @@ foreach(bool rescue in new[]{true,false})
     g.Enemies.Clear();
     g.Kills=g.Goal;
     g.Recall(); Check(g.Active && !g.ExitOpen);
-    if(rescue){g.Potion=g.Hero;g.Step(.01f);g.Recall();}
+    if(rescue){g.Potion=g.Hero;g.Step(.01f);Check(g.Returning>0);}
     for(int j=0;j<690;j++)g.Step(1f/60);
     Check(rescue ? g.ExitOpen && g.Hero==g.Body : g.Phase==Phase.Defeat);
 }
@@ -476,7 +476,6 @@ foreach(int runSeed in new[]{42,91,3,69,178})
         {
             if(g.Potion is Vector2 v)goal=v;
             else if(g.Shard is Vector2 fragment)goal=fragment;
-            else if(g.CanReturn)g.Recall();
             else if(g.ExitOpen)goal=new(180,110);
         }
         else if(chase!=null && Vector2.Distance(chase.Pos,g.Hero)>40)goal=chase.Pos;
@@ -588,7 +587,7 @@ foreach(int fps in new[]{30,60,120})
     Check(g.Clear && !g.CanReturn && g.Phase==Phase.Fight);
     g.Potion=g.Hero;
     g.Step(.01f);
-    g.Recall();
+    Check(g.Returning>0);
     for(int i=0;i<fps;i++)g.Step(1f/fps);
     Check(level==20?g.Phase==Phase.Victory:g.ExitOpen);
 }
@@ -689,3 +688,15 @@ foreach(int fps in new[]{30,60,120})
     }
 }
 Console.WriteLine("Final hit + level choice + stored soul, both exits, one-second grace and four bosses passed at 30/60/120 fps");
+
+foreach(bool choice in new[]{false,true})
+{
+    var g=new Battle(42,campaign:true){Phase=Phase.Fight,Remaining=6,Body=new(180,480),Kills=3,XP=choice?60:0};
+    g.Enemies.Add(new(g.Hero+new Vector2(0,40),false){Health=1});
+    g.Step(.01f);
+    if(choice)Check(g.Phase==Phase.Choice && g.Choose(1));
+    Check(!g.Active && g.Returning>0 && !g.ExitOpen);
+    for(int i=0;i<40;i++)g.Step(1f/60);
+    Check(g.Hero==g.Body && g.ExitOpen);
+}
+Console.WriteLine("Automatic soul return with and without simultaneous choice passed");

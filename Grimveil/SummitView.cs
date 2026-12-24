@@ -1,5 +1,4 @@
 using System.Numerics;
-using G=Android.Graphics;
 namespace Grimveil;
 
 public partial class ArenaView

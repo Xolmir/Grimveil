@@ -15,3 +15,7 @@
 - Risk of Rain 2 · Karakter seçimi ve tur kurallarını değiştiren yadigârlar
 - Archero · Oda akışı ve saldırı uyarıları
 - Pixel Dungeon · Duvarların, hendeklerin ve geçitlerin bir arada yerleşimi
+
+## Windows çizimi
+
+Windows sürümünde [SkiaSharp](https://github.com/mono/SkiaSharp) ve yerel Skia kütüphanesi kullanılır.

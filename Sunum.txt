@@ -1,4 +1,4 @@
-GRIMVEIL 1.18  /  Okul sunumu
+GRIMVEIL 1.19  /  Okul sunumu
 
 Oyun tasarımı ve yönetimi · İsmail Efe Telli (Xolmir)
 Ekip ekranından İlham Kaynakları ve Lisanslar sayfaları ayrı açılır.
@@ -47,7 +47,7 @@ Ruh uçarken lavdan zarar görmez. Katı terk edince mührü geri alamazsın.
 V  CELLAT MEYDANI
 Kapı Celladı 820 canla başlar. Zincir sabit doğrultudadır. Kaçarsan 1,7 sn açık verir.
 Yakalanırsan balta inmeden uzaklaş. Yarı canın altındaki artçı halkanın merkezi güvenlidir.
-Ruh formunda son darbe turu hemen bitirmez. Canın sıfırsa şişe ara. Mühür can vermez.
+Ruh hâlinde savaş bittiğinde canın varsa bedene otomatik dönersin. Canın sıfırsa şişe ara. Mühür can vermez.
 İlk mührü kırıp kuzeye ilerle.
 
 VI–X  KAR GEÇİDİ
@@ -104,7 +104,8 @@ Prova seçeneği önceki üç katlık okul demosunu açar.
 KAYNAK
 Visual Studio ile Grimveil.sln dosyasını aç.
 Chronicle.cs çizgi roman ve anıt ekranı. Monuments.cs başarımlar ve rekorlar. Talents.cs güçler ve nadirlikler. Summit.cs haritalar ve yeni bosslar. SummitView.cs final ve arazi. GateChapter.cs katlar ve Cellat saldırıları. GateView.cs saldırı uyarıları. Battle.cs savaş, engeller ve odalar. ArenaView.cs çizim ve dokunma. Landscape.cs arazi ve karakterler. Loadout.cs karakter ve yadigâr seçimi. MenuPages.cs ayarlar ve ekip. Panels.cs istatistikler. AudioBank.cs sesler.
-.NET 11 ve MAUI Android ile dotnet build Grimveil/Grimveil.csproj
+.NET 11 ve MAUI Android ile dotnet build Grimveil/Grimveil.csproj -f net11.0-android
+Windows için aynı çözümde Windows Machine seç. Hareket için WASD, ok tuşları veya fareyi sürükle. Esc oyunu duraklatır.
 Oyun mantığı testleri için dotnet run --project Tests
 
 1.17 için şişe ve çizgi roman yeniden üretildi. Geçmiş sürümlerdeki şişe ve ilham kaynakları Grimveil/ASSET-CREDITS.md dosyasında belirtilmiştir.

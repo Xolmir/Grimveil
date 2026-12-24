@@ -8,12 +8,26 @@ public static class MauiProgram
 }
 public class App : Application
 {
-    protected override Window CreateWindow(IActivationState? state) =>
-        new(new ContentPage { Content = new Arena() });
+    protected override Window CreateWindow(IActivationState? state)
+    {
+        var window=new Window(new ContentPage { Content=new Arena(), BackgroundColor=Colors.Black });
+#if WINDOWS
+        window.Width=420;
+        window.Height=Math.Min(910,DeviceDisplay.MainDisplayInfo.Height/DeviceDisplay.MainDisplayInfo.Density-105);
+        window.Title="Grimveil 1.19";
+        window.Deactivated+=(_,_)=>ArenaView.Current?.OnWindowFocusChanged(false);
+        window.Activated+=(_,_)=>ArenaView.Current?.OnWindowFocusChanged(true);
+#endif
+        return window;
+    }
 }
 public class Arena : View { }
 public class ArenaHandler : Microsoft.Maui.Handlers.ViewHandler<Arena, ArenaView>
 {
     public ArenaHandler() : base(new PropertyMapper<Arena, ArenaHandler>(ViewMapper)) {}
-    protected override ArenaView CreatePlatformView() => new(Context);
+#if WINDOWS
+    protected override ArenaView CreatePlatformView()=>new(new GameContext());
+#else
+    protected override ArenaView CreatePlatformView()=>new(Context);
+#endif
 }

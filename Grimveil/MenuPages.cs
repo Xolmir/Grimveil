@@ -1,4 +1,3 @@
-using G=Android.Graphics;
 using System.Numerics;
 namespace Grimveil;
 
@@ -61,7 +60,7 @@ public partial class ArenaView
             Text("OpenAI Codex",305,16);
             Text("GÖRSEL ÜRETİM DESTEĞİ",353,11,gold);
             Text("OpenAI ImageGen",379,16);
-            Text("C#   ·   .NET MAUI   ·   Android",424,13,jade);
+            Text("C#   ·   .NET MAUI   ·   Android ve Windows",424,13,jade);
             Bar(36,455,288,1,"#715f46");
             Text("İlham Kaynakları   ›",496,14,bone,107);
             Text("Lisanslar   ›",496,14,bone,266);

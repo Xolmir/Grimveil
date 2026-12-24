@@ -1,10 +1,8 @@
-using Android.Views;
-using G = Android.Graphics;
 using System.Numerics;
 using System.Diagnostics;
 namespace Grimveil;
 
-public partial class ArenaView : Android.Views.View
+public partial class ArenaView : SurfaceView
 {
     static readonly Dictionary<string,G.Color> palette=new();
     static G.Color Tint(string hex)
@@ -25,7 +23,7 @@ public partial class ArenaView : Android.Views.View
     G.Canvas c = null!;
     const string bone="#ffebc9", jade="#afffe5", blood="#ed6243", dark="#11121d";
 
-    public ArenaView(Android.Content.Context context) : base(context)
+    public ArenaView(GameContext context) : base(context)
     {
         foreach(var file in context.Assets!.List("")!.Where(f=>f.EndsWith(".png") && f is not ("lords.png" or "story.png" or "court.png" or "rooms.png")))
         {
@@ -96,6 +94,9 @@ public partial class ArenaView : Android.Views.View
                 bool active=game.Active;
                 bool playing=game.Phase==Phase.Fight;
                 int room=game.Room;
+#if WINDOWS
+                if(!touching)game.Direction=Keyboard();
+#endif
                 game.Step(dt);
                 journal.Track(game);
                 if(game.Phase==Phase.Choice)offerDown=-1;
@@ -268,7 +269,7 @@ public partial class ArenaView : Android.Views.View
                 "Halka kapanmadan dışarı çık.","Işın parlayınca yana kaç.",
                 "Düşman varken ruhun dolar.","Hasar almak bunu hızlandırır.",
                 "Ruh hâlinde sıfır canda savaşabilirsin.","Süre dolmadan kırmızı şişeyi topla.",
-                "Savaş bitince parlayan bedene dokun.","Her seviyede bir güç seç. Kuzeye ilerle."];
+                "Canın varsa savaş bitince bedene dönersin.","Her seviyede bir güç seç. Kuzeye ilerle."];
             for(int i=0;i<tips.Length;i++)
                 Text(tips[i],201+i/2*64+i%2*20,13,i%2==0?jade:bone);
             ActionLabel("Geri",568);
@@ -483,7 +484,7 @@ public partial class ArenaView : Android.Views.View
         if(g.Active || g.Returning>0)
         {
             var body=g.Body;
-            if(g.CanReturn){
+            if(g.Returning>0){
                 ink.Color=Tint("#77a7ffde");
                 c.DrawCircle(body.X,body.Y,37+5*MathF.Sin(g.Time*7),ink);
                 Text("◆",body.Y-35,15,jade,body.X);
@@ -890,13 +891,6 @@ public partial class ArenaView : Android.Views.View
                 Invalidate();
                 touching=false;
                 ashes=0;
-                return true;
-            }
-            if(game.CanReturn && Vector2.Distance(pos,game.Body)<46)
-            {
-                game.Recall();
-                game.Direction=Vector2.Zero;
-                touching=false;
                 return true;
             }
             origin=pos;

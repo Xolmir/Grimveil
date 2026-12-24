@@ -1,4 +1,3 @@
-using G = Android.Graphics;
 using System.Numerics;
 namespace Grimveil;
 
