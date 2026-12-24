@@ -394,3 +394,139 @@ var held=pinned.Pos;
 bind.Step(.1f);
 Check(held==pinned.Pos);
 Console.WriteLine("Consecutive levels and soul tether passed");
+
+// B2: boss sınırları, hareketli hedef ve kilitli zincir.
+Battle Gate(int fps)
+{
+    var arena=new Battle(42,campaign:true){Phase=Phase.Fight,Room=5,Hero=new(180,490)};
+    for(int i=0;i<fps*1.55f;i++)arena.Step(1f/fps);
+    Check(arena.Tiles.Length==0 && arena.Enemies.Single().Executioner);
+    return arena;
+}
+foreach(int fps in new[]{30,60,120})
+{
+    var arena=Gate(fps);
+    var boss=arena.Enemies.Single();
+    Check(boss.Move==GateMove.Hook && boss.Windup>0 && boss.InGateAttack(arena.Hero));
+    var pin=boss.HookEnd;
+    arena.Direction=Vector2.UnitX;
+    while(boss.Windup>0)arena.Step(1f/fps);
+    Check(boss.HookEnd==pin && arena.Health==100 && boss.Recovery>=1.69f && boss.Missed);
+    Check(arena.PullTime==0);
+    arena=Gate(fps);
+    boss=arena.Enemies.Single();
+    while(boss.Windup>0)arena.Step(1f/fps);
+    Check(arena.PullTime>0 && !boss.Missed && arena.Health==100);
+    while(arena.PullTime>0)arena.Step(1f/fps);
+    Check(Math.Abs(Vector2.Distance(arena.Hero,boss.Pos)-38)<.2f);
+    for(int j=0;j<fps/4;j++)arena.Step(1f/fps);
+    Check(boss.Move==GateMove.Cleave && boss.Windup>0);
+    boss.Health=Enemy.GateHealth/2;
+    while(boss.Windup>0)arena.Step(1f/fps);
+    Check(arena.Health<100 && arena.Source=="Balta" && !boss.Enraged);
+    for(int j=0;j<fps*5 && boss.Move!=GateMove.Quake;j++)arena.Step(1f/fps);
+    Check(boss.Enraged && boss.Move==GateMove.Quake);
+    Check(!boss.InGateAttack(boss.Pos) && boss.InGateAttack(boss.Pos+new Vector2(100,0)));
+    Check(!boss.InGateAttack(boss.Pos+new Vector2(155,0)));
+    var hp=arena.Health;
+    while(boss.Windup>0)arena.Step(1f/fps);
+    Check(arena.Health==hp);
+}
+Console.WriteLine("Hook, miss recovery, pull, axe, enrage and quake passed");
+for(int seed=0;seed<250;seed++)
+{
+    var g=new Battle(seed,campaign:true);
+    for(int r=1;r<=5;r++)
+    {
+        g.Room=r;
+        Check(g.Tiles.Any(t=>t.Kind=='L')==(r==4));
+        foreach(var point in new Vector2[]{new(45,225),new(310,215),new(48,510),new(310,505),new(180,205)})
+            Check(!g.Blocked(point) && !g.Tiles.Any(t=>t.Burns(point+new Vector2(0,30))));
+        for(int y=110;y<=600;y+=4)
+            Check(!g.Blocked(new(180,y)) && !g.Tiles.Any(t=>t.Burns(new(180,y+30))));
+    }
+}
+Console.WriteLine("1250 chapter floors passed");
+foreach(Role role in Enum.GetValues<Role>())
+{
+    var g=new Battle(42,role,campaign:true){Phase=Phase.Fight};
+    int levels=0, floors=1;
+    bool sawHook=false;
+    for(int step=0;step<60*240;step++)
+    {
+        if(g.Phase==Phase.Choice)
+        {
+            levels++;
+            Check(g.Choose(0));
+        }
+        if(g.Phase!=Phase.Fight)break;
+        sawHook|=g.Enemies.Any(e=>e.Jailer && e.Move==GateMove.Hook);
+        var chase=g.Enemies.FirstOrDefault(e=>e.Caster)??g.Enemies.FirstOrDefault();
+        Vector2 goal=g.Hero;
+        if(g.Clear)
+        {
+            if(g.Potion is Vector2 v)goal=v;
+            else if(g.Shard is Vector2 fragment)goal=fragment;
+            else if(g.CanReturn)g.Recall();
+            else if(g.ExitOpen)goal=new(180,110);
+        }
+        else if(chase!=null && Vector2.Distance(chase.Pos,g.Hero)>40)goal=chase.Pos;
+        var dir=g.RouteTo(g.Hero,goal)-g.Hero;
+        g.Direction=dir/Math.Max(4,dir.Length());
+        g.Step(1f/60);
+        if(g.Room>floors)
+        {
+            Console.WriteLine($"{role} cleared {floors} at {g.Time:0.0}s with {g.Health} HP");
+            floors++;
+        }
+    }
+    Console.WriteLine($"{role} {g.Phase} room={g.Room}, lvl={g.Level}, kills={g.Defeated}, HP={g.Health}, time={g.Time:0.0}s at {g.Hero}");
+    foreach(var e in g.Enemies)Console.WriteLine($"remaining {e.Voice} {e.Pos}");
+    Check(g.Phase==Phase.Victory && floors==5 && g.Bosses==1 && levels==6 && sawHook);
+}
+foreach(int fps in new[]{30,60,120})
+{
+    var duel=Gate(fps);
+    var e=duel.Enemies.Single();
+    while(e.Move!=GateMove.Cleave && duel.Time<5)duel.Step(1f/fps);
+    Check(e.Move==GateMove.Cleave);
+    for(int j=0;j<fps/2;j++)duel.Step(1f/fps);
+    duel.Direction=Vector2.UnitX;
+    while(e.Windup>0)duel.Step(1f/fps);
+    Check(duel.Health==100);
+    duel.Direction=Vector2.Zero;
+    duel.Hero=e.Pos+new Vector2(110,0);
+    e.Recovery=0;
+    e.Enraged=true;
+    e.Cycle=2;
+    duel.Step(1f/fps);
+    Check(e.Move==GateMove.Quake);
+    while(e.Windup>0)duel.Step(1f/fps);
+    Check(duel.Source=="Artçı halka" && duel.Health<100);
+}
+foreach(bool active in new[]{true,false})
+{
+    var g=new Battle(50,campaign:true){Room=4,Phase=Phase.Fight,Remaining=active?4:0};
+    g.Hero=g.TrialShard!.Value;
+    g.Step(.01f);
+    Check(g.TrialClaimed && !g.TrialShard.HasValue && g.Shards==1);
+    Check(g.Health==(active?100:92));
+    g.Step(.01f);
+    Check(g.Shards==1);
+}
+foreach(bool heal in new[]{true,false})
+{
+    var g=Gate(60);
+    var foe=g.Enemies.Single();
+    g.Hero=foe.Pos+new Vector2(0,50);
+    g.Remaining=.5f;
+    g.Health=0;
+    g.Body=new(180,390);
+    foe.Health=1;
+    g.Step(.01f);
+    Check(g.Clear && g.Active && g.Phase==Phase.Fight && !g.ExitOpen);
+    if(heal)g.Potion=g.Hero;
+    for(int k=0;k<80;k++)g.Step(1f/60);
+    Check(g.Phase==(heal?Phase.Victory:Phase.Defeat));
+}
+Console.WriteLine("Late axe dodge, shockwave hit, forge reward and final soul outcomes passed");

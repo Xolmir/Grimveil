@@ -20,7 +20,9 @@ public partial class ArenaView
         c.Translate(left,top);
         c.Scale(scale,scale);
         box.Set(0,-edge,360,640+edge);
-        c.DrawBitmap(art["passes"],landscapes[g.Room-1],box,null);
+        int index=g.Campaign?g.Room switch{1=>0,2=>0,3=>1,4=>1,_=>2}:g.Room-1;
+        bool gate=g.Campaign && g.Room!=1 && g.Room!=3;
+        c.DrawBitmap(art[gate?"gates":"passes"],landscapes[index],box,null);
         foreach(var t in g.Tiles)
         {
             float x=t.X,y=t.Y+30,w=t.W,h=t.H;
@@ -52,7 +54,7 @@ public partial class ArenaView
             {
                 float px=x+(j*31+t.Y)%w,py=y+h+2+j*j%11;
                 Bar(px,py,2+j%4,2,"#82090913");
-                Bar(px,py-1,2+j%3,1,g.Room==2?"#aa9daaba":"#aa786759");
+                Bar(px,py-1,2+j%3,1,g.Room==(g.Campaign?3:2)?"#aa9daaba":"#aa786759");
             }
         }
         cachedTiles=g.Tiles;
@@ -68,7 +70,7 @@ public partial class ArenaView
         foreach(var t in g.Tiles)
             if(t.Kind=='L')for(int i=0;i<4;i++)
                 Bar(t.X+(i+.5f)*t.W/4,t.Y+42-(g.Time*16+i*7)%22,1,2,"#ffc679");
-        bool snow=g.Room==2;
+        bool snow=g.Room==(g.Campaign?3:2);
         for(int j=0;j<(snow?84:26);j++)
         {
             float depth=1+j%4*.4f;
@@ -89,7 +91,7 @@ public partial class ArenaView
                 RayLine(new(171,py),new(180,py-5),2,jade);
                 RayLine(new(189,py),new(180,py-5),2,jade);
             }
-            Text(g.Room==1?"Ay Mezarlığı":"Kızıl Zirve",70,13,bone);
+            Text(g.FloorName(g.Room+1),70,13,bone);
         }
     }
 
@@ -101,17 +103,24 @@ public partial class ArenaView
             e.Flash>0 ? 8+Math.Clamp((int)((.24f-e.Flash)*16),0,3) :
             e.Windup>0 ? 4+(int)(progress*3) :
             e.Recovery>0 ? 11 : (int)(game.Time*6)%4;
-        var atlas=art[e.Boss?"monarch":"frost"];
+        bool chained=e.Executioner || e.Jailer;
+        if(chained && fade==0)
+        {
+            if(e.Windup>0)frame=e.Move==GateMove.Hook?4:6;
+            else if(e.Swing>0)frame=e.Move==GateMove.Hook?5:7;
+            else if(e.Missed && e.Recovery>0)frame=10;
+        }
+        var atlas=art[chained?"warden":e.Boss?"monarch":"frost"];
         int col=frame%4,rowId=frame/4;
         cell.Set(col*atlas.Width/4,rowId*atlas.Height/4,(col+1)*atlas.Width/4,(rowId+1)*atlas.Height/4);
-        float h=e.Boss?100:88;
+        float h=e.Executioner?108:e.Jailer?72:e.Boss?100:88;
         float bob=fade>0?0:MathF.Sin(game.Time*(e.Boss?3:7))*(e.Boss?4:1.5f);
         float kick=fade==0?Math.Max(0,e.Flash)*25:0;
         c.Save();
         c.Translate(e.Pos.X,e.Pos.Y+35);
         ink.Color=Tint("#81080012");
         c.DrawOval(-29,-6,29,4,ink);
-        if((e.Windup>0 || e.Dash>0?e.Aim.X:game.Hero.X)>e.Pos.X)c.Scale(-1,1);
+        if((chained?(e.Move==GateMove.Hook && (e.Windup>0 || e.Swing>0)?e.HookEnd.X:game.Hero.X):e.Windup>0 || e.Dash>0?e.Aim.X:game.Hero.X)>e.Pos.X)c.Scale(-1,1);
         c.Translate(kick,0);
         box.Set(-h/2,bob-h,h/2,bob);
         pixels.Alpha=(int)(255*Math.Clamp((1-fade)*4,0,1));

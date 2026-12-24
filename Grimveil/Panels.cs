@@ -33,8 +33,8 @@ public partial class ArenaView
         for(int i=0;i<game.Gifts.Count;i++)
         {
             int n=(int)game.Gifts[i];
-            float y=434+24*i;
-            Rune(game.Gifts[i],40,y-9,2.2f);
+            float y=game.Gifts.Count>3?421+13.5f*i:434+24*i;
+            Rune(game.Gifts[i],40,y-9,game.Gifts.Count>3?1.55f:2.2f);
             ink.TextAlign=G.Paint.Align.Left;
             Text(giftNames[n],y,11,jade,66);
             if(detail)Text(giftEffects[n],y,9.5f,bone,157);
@@ -59,8 +59,8 @@ public partial class ArenaView
     {
         var g=game;
         bool win=g.Phase==Phase.Victory;
-        Panel(win?"Zirveye ulaştın":"Yolculuk sona erdi",
-            $"Kat {g.Room} / 3   ·   Seviye {g.Level}   ·   {(int)g.Time/60:00}:{(int)g.Time%60:00}");
+        Panel(win?(g.Campaign?"İlk mühür kırıldı":"Zirveye ulaştın"):"Yolculuk sona erdi",
+            $"Kat {g.Room} / {g.FloorCount}   ·   Seviye {g.Level}   ·   {(int)g.Time/60:00}:{(int)g.Time%60:00}");
         Pair("Düşman  /  Boss",$"{g.Defeated-g.Bosses}  /  {g.Bosses}",150);
         Pair("Verilen hasar",g.DamageDone.ToString(),179);
         Pair("Alınan hasar",g.DamageTaken.ToString(),208);
@@ -77,7 +77,7 @@ public partial class ArenaView
     {
         if(page==2)
         {
-            Panel("Emeği geçenler","GRIMVEIL   /   1.14");
+            Panel("Emeği geçenler","GRIMVEIL   /   1.15");
             Text("Tasarım ve proje",164,13,gold);
             Heading("Xolmir",195,22);
             Text("İlham kaynakları",236,13,gold);
@@ -92,7 +92,7 @@ public partial class ArenaView
         }
         else if(page==1)
         {
-            Panel("Ayarlar","GRIMVEIL   /   1.14");
+            Panel("Ayarlar","GRIMVEIL   /   1.15");
             ActionLabel(audio.Muted?"Ses kapalı":"Ses açık",201);
             ActionLabel("Rehberi Aç",281);
             Text("Tercihler bu cihazda saklanır.",351,13);

@@ -1,6 +1,6 @@
 # Grimveil · Geliştirme listesi
 
-24 Aralık 2026 · 09.30 okul sunumu · Telefondaki sürüm 1.12.1 · Cihaz testine hazırlanacak sürüm 1.14
+24 Aralık 2026 · 09.30 okul sunumu · Telefondaki sürüm 1.14 · Bilgisayardaki sürüm 1.15
 
 ## Mevcut temel
 
@@ -76,7 +76,11 @@ Her aşamada önceki çalışan paketi koru. Önerilen kesim saati 08.00. Sonras
 - [ ] Elitlere okunabilir özel yetenekler, her türe özgü ölüm sesi, diriltmeye ayrı ses ve efekt, eksik yön ve hareket kareleri ekle.
 - [ ] Boss başına farklı siluet, en az iki ayırt edilebilir saldırı ve karşı saldırı fırsatı tasarla.
 
-- [ ] Önce 1–5. katları tam oynanır hâle getir. Her beşlide bölgeyi tanıt, düşmanları karıştır, elit ekle, riskli karşılaşma sun, boss ile bitir.
+- [x] 1–5. katlar. Yıkılmış Avlu, Su Kemeri, Zincir Nöbeti, Kızgın Dökümhane ve Cellat Meydanı.
+- [x] Üçüncü katta Zincir Nöbetçisi, dördüncü katta isteğe bağlı lav mührü, beşinci katta zincir, balta ve artçı halka kullanan Kapı Celladı.
+- [x] Muhafız ve Kül Avcısı ile beş kat otomatik tamamlandı. 250 tohumda beş katın doğuşları ve merkezi yol denetlendi. Önceki üç kat Prova menüsünde korunuyor.
+- [ ] Cihazda kanca ve balta işaretlerini, 5. kattaki şok dalgasını, altı güç satırının yerleşimini ve sesleri doğrula.
+- [ ] Sonraki beşli için Kar Geçidi ve Buz Bekçisi.
 - [ ] Boss önerileri sırasıyla zincirle çeken Kapı Celladı, hücum eden Buz Bekçisi, lav yolları açan Kül Dokumacısı ve son mührü koruyan Kızıl Hükümdar. Her zafer bir mührü kırsın.
 - [ ] Yerleşimde bölgeye uygun doğal engel kümeleri seç. Giriş, çıkış ve ödüle hasarsız yürünebilen rota, büyücülere erişim ve boss saldırılarından kaçış alanı doğrulansın.
 

@@ -1,11 +1,36 @@
-GRIMVEIL 1.14  /  Okul sunumu
+GRIMVEIL 1.15  /  Okul sunumu
 
-Yeni Oyun → Muhafız veya Kül Avcısı → Yadigârlar → Yola Çık.
+Yıkılmış Avlu (5 kat) veya Prova (3 kat) → Muhafız veya Kül Avcısı → Yadigârlar → Yola Çık.
 Muhafız 100 canla başlar. Ruh hâlinde vuruşları sıradan düşmanların hareketini 0,3 sn durdurur.
 Kül Avcısı 70 canla başlar. Yay kullanır. Ruh hâlinde hareket ederken 2,4 sn arayla ileri atılır.
 Beş yadigârın avantajı ve bedeli seçim ekranında görünür. Yadigârsız da başlayabilirsin.
- Parmağını sürükleyerek hareket et. Menzildeki düşmana otomatik saldırırsın.
+Parmağını sürükleyerek hareket et. Menzildeki düşmana otomatik saldırırsın.
 İç halka kapanmadan kırmızı alanı terk et. Sağ üstteki iki çizgi oyunu duraklatır. Devam Et ile dön. Ses tercihi kaydedilir. Her yeni turda engellerin yerleşimi değişir.
+
+YIKILMIŞ AVLU · İLK MÜHÜR
+
+I  YIKILMIŞ AVLU
+Dört keşişi yen. Üçüncü keşişte ilk seviye seçimi gelir. Kuzey yolundan ilerle.
+
+II  SU KEMERİ
+Mor büyücü uzaktan nişan alır. Işın sabitlendiğinde yana kaç. Üç keşişe de dikkat et.
+
+III  ZİNCİR NÖBETİ
+İki keşişten sonra Zincir Nöbetçisi çıkar. Kırmızı şeridi terk edip zinciri boşa çıkar.
+Yakalanırsan çekiş biter bitmez balta çemberinden çık.
+
+IV  KIZGIN DÖKÜMHANE
+İki keşiş, bir diriltici ve bir büyücüyle savaş. Yeşil diriltici bir keşişi geri getirebilir.
+Lav üstündeki mühür isteğe bağlıdır. Bir kez alınır, tur boyunca +3 temel hasar verir.
+Ruh uçarken lavdan zarar görmez. Katı terk edince mührü geri alamazsın.
+
+V  CELLAT MEYDANI
+Kapı Celladı 820 canla başlar. Zincir sabit doğrultudadır. Kaçarsan 1,7 sn açık verir.
+Yakalanırsan balta inmeden uzaklaş. Yarı canın altındaki artçı halkanın merkezi güvenlidir.
+Ruh formunda son darbe turu hemen bitirmez. Canın sıfırsa şişe ara. Mühür can vermez.
+Zaferde ilk mühür kırılır. Beşinci kat bu sürümün sonudur.
+
+PROVA · ÖNCEKİ ÜÇ KAT
 
 I  KÜL GEÇİDİ
 Üç keşişi ve mor büyücüyü yen. İki büyücü de şarj sırasında nişan alır. Çizgi parlayıp sabitlenince yana kaç. Yarım saniye sonra tek ışın gelir. Atışın ardından iki saniye yeni ışın hazırlamazlar. Yaklaşırsan geri çekilirler. Şövalye daha hızlıdır. Taşlar yolu kapatır. Karanlık boşluklardan sadece ruh geçer.
@@ -39,11 +64,11 @@ Sv göstergesine dokun. Karakter değerlerini ve güçlerini incelerken oyun dur
 Darbede saldırı kaynağı ve gerçek can kaybı görünür. Çatlaklar sağlığı, ışık ruh gücünü gösterir.
 Ruh uçarken lavdan zarar görmez. Bedene dönünce yeniden zemine dikkat et.
 Sonuç ekranında gerçek hasar, iyileşme, ruh ve kurtulma istatistikleri yer alır.
-Ayarlar yalnız ses tercihini saklar. Bu sürüm üç katlık bir okul demosudur.
+Ayarlar yalnız ses tercihini saklar. Prova seçeneği önceki üç katlık okul demosunu açar.
 
 KAYNAK
 Visual Studio ile Grimveil.sln dosyasını aç.
-Battle.cs savaş, engeller ve odalar. ArenaView.cs çizim ve dokunma. Landscape.cs arazi ve karakterler. Loadout.cs karakter ve yadigâr seçimi. Panels.cs menüler ve istatistikler. AudioBank.cs sesler.
+GateChapter.cs katlar ve Cellat saldırıları. GateView.cs saldırı uyarıları. Battle.cs savaş, engeller ve odalar. ArenaView.cs çizim ve dokunma. Landscape.cs arazi ve karakterler. Loadout.cs karakter ve yadigâr seçimi. Panels.cs menüler ve istatistikler. AudioBank.cs sesler.
 .NET 11 ve MAUI Android ile dotnet build Grimveil/Grimveil.csproj
 Oyun mantığı testleri için dotnet run --project Tests
 

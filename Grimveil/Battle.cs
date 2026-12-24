@@ -5,7 +5,7 @@ public enum Phase { Menu, Fight, Victory, Defeat, Choice }
 public enum Gift { Blade, Haste, Heart, Armor, Hourglass, Ember, Boots, Reach, Fury }
 public enum Role { Knight, Hunter }
 public enum Relic { None, Judas, Clock, Fang, Crown, Coal }
-public class Enemy(Vector2 position, bool elite)
+public partial class Enemy(Vector2 position, bool elite)
 {
     public Vector2 Pos = position;
     public bool Elite = elite, Boss, Enraged;
@@ -15,11 +15,11 @@ public class Enemy(Vector2 position, bool elite)
     public bool LastRush;
     public float Dash;
     public Vector2 DashStart, DashEnd;
-    public bool Cross => Boss && Cycle%2==1;
+    public bool Cross => Boss && !Executioner && Cycle%2==1;
     public int Health = elite ? 480 : 45;
     public bool LastCross, Mage, Necro, Raised, Spent, Reviving;
     public bool Retreating;
-    public string Voice=>Boss?"king":Elite?"ram":Necro?"grave":Mage?"mage":"monk";
+    public string Voice=>Executioner?"ram":Boss?"king":Elite?"ram":Necro?"grave":Mage?"mage":"monk";
     public bool Caster=>Mage || Necro;
     public bool CastingBeam=>Caster && !Reviving;
     public float Recovery,Rooted;
@@ -62,7 +62,7 @@ public class Enemy(Vector2 position, bool elite)
     }
     public float Radius => Elite ? 40 : 31;
 }
-public class Battle
+public partial class Battle
 {
     public Phase Phase;
     public record struct Tile(int X,int Y,int W,int H,char Kind)
@@ -87,23 +87,27 @@ public class Battle
     public float Bottom=600;
     public const float Left=22, Right=338, North=110;
     public bool Inside(Vector2 p)=>p.X>=Left && p.X<=Right && p.Y>=North && p.Y<=Bottom;
-    readonly Tile[][] maps=new Tile[3][];
+    readonly Tile[][] maps;
     readonly Random random;
     public readonly Role Role;
     public readonly Relic Relic;
     public bool Hunter=>Role==Role.Hunter;
-    public Battle(int? seed=null, Role role=Role.Knight, Relic relic=Relic.None)
+    public Battle(int? seed=null, Role role=Role.Knight, Relic relic=Relic.None, bool campaign=false)
     {
+        Campaign=campaign;
+        maps=new Tile[FloorCount][];
         Role=role;
         Relic=relic;
         Health=MaxHealth;
         random=seed.HasValue?new Random(seed.Value):Random.Shared;
-        for(int room=0;room<3;room++)maps[room]=Layout(random,room);
+        for(int room=0;room<FloorCount;room++)maps[room]=Layout(random,room,campaign);
     }
-    static Tile[] Layout(Random rng,int room)
+    static Tile[] Layout(Random rng,int room,bool campaign)
     {
         // Kapı, doğuş noktaları, kenar yolları ve orta koridor boş kalır.
-        char[] kinds=(room switch{0=>"BBPL",1=>"BPPBL",_=>"LLPBB"}).ToCharArray();
+        string pattern=campaign?room switch {0=>"BPB",1=>"PPBB",2=>"BB",3=>"BLLPB",_=>""}:
+            room switch{0=>"BBPL",1=>"BPPBL",_=>"LLPBB"};
+        char[] kinds=pattern.ToCharArray();
         rng.Shuffle(kinds);
         var tiles=new List<Tile>();
         bool left=rng.Next(2)==0;
@@ -160,11 +164,12 @@ public class Battle
     readonly Vector2[] nodes=new Vector2[30];
     readonly float[] costs=new float[30];
     readonly bool[] used=new bool[30];
-    Vector2 Route(Vector2 start)
+    Vector2 Route(Vector2 start)=>RouteTo(start,Hero);
+    internal Vector2 RouteTo(Vector2 start, Vector2 goal)
     {
-        if(Visible(start,Hero))return Hero;
+        if(Visible(start,goal))return goal;
         int n=1;
-        nodes[0]=Hero;
+        nodes[0]=goal;
         foreach(var t in Tiles)
         {
             if(t.Kind=='L')continue;
@@ -174,7 +179,7 @@ public class Battle
         Array.Fill(costs,float.PositiveInfinity);
         Array.Clear(used);
         costs[0]=0;
-        float best=float.PositiveInfinity; Vector2 dest=Hero;
+        float best=float.PositiveInfinity; Vector2 dest=goal;
         for(int k=0;k<n;k++)
         {
             int j=-1;
@@ -257,9 +262,9 @@ public class Battle
     public int Against(Enemy e)=>Relic==Relic.Crown?(int)MathF.Round(Damage*(e.Elite?1.4f:.85f)):Damage;
     public int Incoming(int raw)=>Math.Max(1,(int)MathF.Round(raw*(1-Reduction)));
 
-    public int Goal => Room==1?4:Room==2?3:1;
+    public int Goal => Campaign?Waves[Room-1].Length:Room==1?4:Room==2?3:1;
     public bool Clear => Kills==Goal;
-    public bool ExitOpen => Clear && !Active && Returning<=0 && Room<3;
+    public bool ExitOpen => Clear && !Active && Returning<=0 && Room<FloorCount;
     // Seçim yalnız deneyim eşiğinden açılır. Savaş, ruh ve saldırı süreleri bekler.
     public void GainXP(int amount)
     {
@@ -298,6 +303,7 @@ public class Battle
         Shard=null;
         ShardFlash=Feedback=0;
         Room++;
+        Arrival=1.8f; PullTime=0; BeamFlash=0;
         Grave=null;
         Burn=lava=0;
         Hero=new(180,490);
@@ -325,7 +331,7 @@ public class Battle
     void StartReturn()
     {
         ReturnFrom=Hero;
-        Surge=0; Remaining=0;
+        PullTime=0; Surge=0; Remaining=0;
         Returning=.58f;
         Sound?.Invoke("home");
     }
@@ -377,9 +383,10 @@ public class Battle
         {
             Returning=Math.Max(0,Returning-dt);
             Hero=Vector2.Lerp(ReturnFrom,Body,1-MathF.Pow(Returning/.58f,2));
-            if(Returning==0 && Room==3 && Clear) Phase=Phase.Victory;
+            if(Returning==0 && Room==FloorCount && Clear) Phase=Phase.Victory;
             return;
         }
+        Arrival-=dt;
         Feedback-=dt; ShardFlash-=dt;
         if(Active && Health==0)ZeroTime+=Math.Min(dt,Remaining);
         LevelFlash-=dt;
@@ -401,7 +408,7 @@ public class Battle
             SurgeCooldown=2.4f;
             Sound?.Invoke("bow");
         }
-        var next=Vector2.Clamp(Hero+Direction*dt*(Surge>0?Speed+200:Speed),new(Left,North),new(Right,Bottom));
+        var next=PullTime>0?PullPosition(dt):Vector2.Clamp(Hero+Direction*dt*(Surge>0?Speed+200:Speed),new(Left,North),new(Right,Bottom));
         if(!Blocked(new(next.X,Hero.Y),Active))Hero.X=next.X;
         if(!Blocked(new(Hero.X,next.Y),Active))Hero.Y=next.Y;
         if(ExitOpen && Hero.Y<=126 && Math.Abs(Hero.X-180)<36 && Direction.Y<0)
@@ -422,7 +429,8 @@ public class Battle
                 if(Phase==Phase.Defeat)return;
                 break;
             }
-        if (!Clear && spawned<Goal && (spawn-=dt)<=0 && (Room!=2 || spawned!=2 || Kills==2))
+        if(Campaign)SpawnGateWave(dt);
+        else if (!Clear && spawned<Goal && (spawn-=dt)<=0 && (Room!=2 || spawned!=2 || Kills==2))
         {
             Vector2[] points = [new(42,225),new(310,505),new(307,228),new(48,510)];
             bool elite=Room==3 || (Room==2 && spawned==2);
@@ -441,7 +449,7 @@ public class Battle
         float closest = Reach;
         foreach (var e in Enemies)
         {
-            if(e.Boss && !e.Enraged && e.Health<=360 && e.Windup<=0 && e.Recovery<=0)
+            if(e.Boss && !e.Executioner && !e.Enraged && e.Health<=360 && e.Windup<=0 && e.Recovery<=0)
             {
                 e.Enraged=true;
                 e.Pos=new(180,235);
@@ -457,7 +465,13 @@ public class Battle
             e.Swing-=dt;
             e.Recovery-=dt;
             e.Rooted-=dt;
-            if(e.Dash>0)
+            if(e.Executioner || e.Jailer)
+            {
+                GateCombat(e,dt);
+                if(Phase==Phase.Defeat)return;
+                dist=Vector2.Distance(e.Pos,Hero);
+            }
+            else if(e.Dash>0)
             {
                 e.Dash=Math.Max(0,e.Dash-dt);
                 e.Pos=Vector2.Lerp(e.DashStart,e.DashEnd,1-e.Dash/.2f);
@@ -576,15 +590,23 @@ public class Battle
                 Kills++;
                 if(!target.Raised && !target.Boss)
                 {
-                    if(Room==2 && !target.Caster && !target.Elite) Grave=target.Pos;
+                    if(Room==(Campaign?4:2) && !target.Caster && !target.Elite) Grave=target.Pos;
                     GainXP(target.Elite?60:40);
                 }
                 if(!target.Raised && Relic==Relic.Fang)Heal(5);
                 if(Active && Relic==Relic.Clock)Remaining=Math.Min(Duration,Remaining+2);
+                if(target.Executioner || target.Jailer)PullTime=0;
                 if(target.Elite && random.Next(2)==0)Shard=target.Pos;
                 else if(target.Elite || Clear)Potion=target.Pos;
                 if(Phase==Phase.Choice)return;
             }
+        }
+        if(TrialShard is Vector2 trial && Vector2.Distance(Hero,trial)<19)
+        {
+            TrialClaimed=true;
+            Shards++;
+            ShardFlash=1.6f;
+            Sound?.Invoke("chime");
         }
         if(Shard is Vector2 shard && Vector2.Distance(Hero,shard)<32)
         {
@@ -600,7 +622,7 @@ public class Battle
             Potion = null;
             Sound?.Invoke("heal");
         }
-        if(Room==3 && Clear && !Active && Health>0)
+        if(Room==FloorCount && Clear && !Active && Health>0)
         {
             if(Potion.HasValue)Heal(30);
             if(Shard.HasValue)Shards++;
