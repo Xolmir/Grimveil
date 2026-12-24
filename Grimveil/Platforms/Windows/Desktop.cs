@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 using Windows.Media.Core;
 using Windows.Media.Playback;
 namespace Grimveil;

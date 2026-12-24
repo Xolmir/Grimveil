@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 namespace Grimveil;
 
 public sealed class Monuments

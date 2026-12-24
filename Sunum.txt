@@ -105,7 +105,7 @@ Prova seçeneği önceki üç katlık okul demosunu açar.
 KAYNAK
 Visual Studio ile Grimveil.sln dosyasını aç.
 Chronicle.cs çizgi roman ve anıt ekranı. Monuments.cs başarımlar ve rekorlar. Talents.cs güçler ve nadirlikler. Summit.cs haritalar ve yeni bosslar. SummitView.cs final ve arazi. GateChapter.cs katlar ve Cellat saldırıları. GateView.cs saldırı uyarıları. Battle.cs savaş, engeller ve odalar. ArenaView.cs çizim ve dokunma. Landscape.cs arazi ve karakterler. Loadout.cs karakter ve yadigâr seçimi. MenuPages.cs ayarlar ve ekip. Panels.cs istatistikler. AudioBank.cs sesler.
-.NET 11 ve MAUI Android ile dotnet build Grimveil/Grimveil.csproj -f net11.0-android
+.NET 10 ve MAUI Android ile dotnet build Grimveil/Grimveil.csproj -f net10.0-android
 Windows için aynı çözümde Windows Machine seç. Hareket için WASD, ok tuşları veya fareyi sürükle. Esc oyunu duraklatır.
 Oyun mantığı testleri için dotnet run --project Tests
 

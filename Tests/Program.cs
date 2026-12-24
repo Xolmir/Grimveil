@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 using Grimveil;
 using System.Numerics;
 void Check(bool ok) { if(!ok) throw new Exception("Test failed"); }

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #if GRIMVEIL_CHECK
 using SkiaSharp;
 namespace Grimveil;

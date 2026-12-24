@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Grimveil • Mono PCM effects. Run from any working directory with Python 3."""
 import math, random, wave, struct
 from pathlib import Path

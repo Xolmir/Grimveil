@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 using System.Numerics;
 namespace Grimveil;
 public partial class ArenaView

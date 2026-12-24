@@ -1,4 +1,5 @@
-﻿using Android.App;
+// SPDX-License-Identifier: MIT
+using Android.App;
 using Android.Runtime;
 
 namespace Grimveil;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #if WINDOWS
 global using G = Grimveil.Desktop.Drawing;
 global using Grimveil.Desktop;

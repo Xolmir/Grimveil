@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 namespace Grimveil;
 public enum Gift
 {

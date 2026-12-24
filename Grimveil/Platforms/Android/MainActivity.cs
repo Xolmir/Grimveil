@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 using Android.App;
 using Android.Content.PM;
 using Android.OS;

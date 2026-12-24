@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 namespace Grimveil;
 
 public static class MauiProgram

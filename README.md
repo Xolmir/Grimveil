@@ -39,7 +39,7 @@ Odayı temizledikten sonra kuzey geçidine yürü. Dili **Ayarlar → Dil** böl
 
 ## Kaynaktan çalıştırma
 
-Windows üzerinde .NET 11 SDK, .NET MAUI ve Android geliştirme araçlarıyla test edildi. İlk paket geri yüklemesinde internet gerekebilir.
+Windows üzerinde .NET 10 (.NET 10 / .NET 11 SDK), .NET MAUI ve Android geliştirme araçlarıyla uyumludur. İlk paket geri yüklemesinde internet gerekebilir.
 
 **Python gerekmez.** Oyun, [Art](Grimveil/Art) klasöründeki hazır WAV dosyalarını kullanır. [Effects.py](Effects.py) bazı efektleri yeniden üretmek için kullanılan isteğe bağlı bir araçtır. Derleme sırasında çalışmaz.
 
@@ -49,8 +49,8 @@ Komut satırından derlemek için proje kökünde aşağıdaki komutları kullan
 
 ~~~powershell
 dotnet restore Grimveil.sln
-dotnet build Grimveil/Grimveil.csproj -f net11.0-windows10.0.19041.0
-dotnet build Grimveil/Grimveil.csproj -f net11.0-android
+dotnet build Grimveil/Grimveil.csproj -f net10.0-windows10.0.19041.0
+dotnet build Grimveil/Grimveil.csproj -f net10.0-android
 ~~~
 
 Oyun mantığı testleri pencere açmadan çalışır.
@@ -74,3 +74,9 @@ dotnet run --project Tests
 **Oyun tasarımı ve yönetimi** · İsmail Efe Telli (Xolmir)
 
 Grimveil bağımsız bir öğrenci projesidir. Kod ve testlerde OpenAI Codex, görsel üretiminde OpenAI ImageGen kullanıldı. [İlham kaynakları, görseller ve üçüncü taraf bileşenleri](Grimveil/ASSET-CREDITS.md) ayrı bir belgede açıklanmıştır.
+
+## Lisans
+
+Üçüncü taraf bileşenlerin kendi lisans koşulları saklı kalmak üzere, Grimveil'in geçmiş, mevcut ve gelecekteki tüm sürümleri **MIT Lisansı** altında lisanslanmıştır.
+
+Ayrıntılar için [`LICENSE`](LICENSE) ve [`Grimveil/ASSET-CREDITS.md`](Grimveil/ASSET-CREDITS.md) dosyalarına bakabilirsin.
