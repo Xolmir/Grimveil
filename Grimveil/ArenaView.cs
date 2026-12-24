@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 İsmail Efe Telli (Xolmir)
 using System.Numerics;
 using System.Diagnostics;
 namespace Grimveil;

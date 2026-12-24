@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 İsmail Efe Telli (Xolmir)
 namespace Grimveil;
 
 public static class MauiProgram

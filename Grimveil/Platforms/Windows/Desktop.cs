@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 İsmail Efe Telli (Xolmir)
 using Windows.Media.Core;
 using Windows.Media.Playback;
 namespace Grimveil;

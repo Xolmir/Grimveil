@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 İsmail Efe Telli (Xolmir)
 using Grimveil;
 using System.Numerics;
 void Check(bool ok) { if(!ok) throw new Exception("Test failed"); }
