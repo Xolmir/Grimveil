@@ -653,3 +653,39 @@ Console.WriteLine("Arrows cross pits only, walls stop the helmet and flanks at 3
     Check(!new Monuments("broken").Open(Relic.Crown));
 }
 Console.WriteLine("5 monuments, queued notices, relic gates, best time and save reload passed");
+foreach(int fps in new[]{30,60,120})
+{
+    float dt=1f/fps;
+    foreach(bool walk in new[]{false,true})
+    {
+        var g=new Battle(42,campaign:true){Phase=Phase.Fight,Resolve=99.99f,XP=60,Kills=3};
+        g.Gifts.Add(Gift.Advance);
+        int rises=0;
+        g.Sound=s=>{if(s=="rise")rises++;};
+        g.Enemies.Add(new(g.Hero+new Vector2(5,0),false){Health=1});
+        g.Step(dt);
+        Check(g.StoredSoul && g.Phase==Phase.Choice && g.Level==2 && g.XP==0 && rises==0);
+        Check(!g.NextRoom() && g.Mark(1) && g.Confirm());
+        for(int i=0;i<2*fps;i++)g.Step(dt);
+        Check(g.StoredSoul && g.Resolve==100 && !g.Active && rises==0);
+        if(walk){g.Hero=new(180,125);g.Direction=-Vector2.UnitY;g.Step(dt);}
+        else Check(g.NextRoom());
+        Check(g.Room==2 && g.Active && g.Remaining==g.Duration && g.Body==new Vector2(180,490));
+        Check(rises==1 && g.Souls==1 && g.Resolve==0 && !g.StoredSoul);
+    }
+    var lastStanding=new Battle(42,campaign:true){Phase=Phase.Fight,Resolve=99,Kills=3};
+    lastStanding.Enemies.Add(new(new(180,210),false){Health=500,Rooted=3});
+    lastStanding.Hit(12);
+    for(int i=0;i<fps-1;i++)lastStanding.Step(dt);
+    Check(!lastStanding.Active && lastStanding.Resolve==100);
+    lastStanding.Step(dt);
+    Check(lastStanding.Active && lastStanding.Souls==1);
+    foreach(int room in new[]{5,10,15,20})
+    {
+        var fight=new Battle(42,campaign:true){Phase=Phase.Fight,Room=room,Resolve=99};
+        fight.Enemies.Add(new(new(180,204),true){Boss=room!=10});
+        fight.Hit(12);
+        Check(fight.Active && fight.Souls==1);
+    }
+}
+Console.WriteLine("Final hit + level choice + stored soul, both exits, one-second grace and four bosses passed at 30/60/120 fps");

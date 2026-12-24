@@ -87,7 +87,7 @@ public partial class ArenaView : Android.Views.View
         }
         if(game.Phase==Phase.Menu)menuTime+=dt;
         if(!paused && ashes>0)ashes=Math.Max(0,ashes-dt);
-        if(!paused && game.Phase==Phase.Fight)
+        if(!paused && (game.Phase==Phase.Fight || (game.Phase==Phase.Choice && transition>0)))
         {
 
             if (transition > 0) transition=Math.Max(0,transition-dt);
@@ -126,12 +126,12 @@ public partial class ArenaView : Android.Views.View
             }
         }
         if(game.Phase!=Phase.Fight)touching=false;
-        if(game.Phase==Phase.Choice) OfferScreen();
+        if(game.Phase==Phase.Choice){if(transition>0)DrawBattle();else OfferScreen();}
         else if(game.Phase!=Phase.Fight) Cover();
         else DrawBattle();
         Announce(dt);
         c.Restore();
-        if(!paused && (game.Phase==Phase.Fight || ashes>0 || (game.Phase==Phase.Victory && game.Campaign && !finished))) PostInvalidateOnAnimation();
+        if(!paused && (game.Phase==Phase.Fight || transition>0 || ashes>0 || (game.Phase==Phase.Victory && game.Campaign && !finished))) PostInvalidateOnAnimation();
         if(game.Phase==Phase.Menu && !guide)PostInvalidateDelayed(40);
     }
     bool paused, facingLeft;
@@ -218,7 +218,7 @@ public partial class ArenaView : Android.Views.View
     bool guide;
     float menuTime;
     readonly G.Typeface? titleFace=G.Typeface.Create("serif",G.TypefaceStyle.Bold);
-    float StartY=>507+edge*.58f;
+    float StartY=>458+edge*.78f;
     void Heading(string title,float y,float size)
     {
         ink.SetTypeface(titleFace);
@@ -249,12 +249,17 @@ public partial class ArenaView : Android.Views.View
         }
         if(page==6){Memorial();return;}
         if(page is 4 or 5){Loadout();return;}
-        float logo=83-edge*.71f;
-        Heading("GRIMVEIL",logo,49);
-        Bar(76,logo+17,86,1,"#907e65");
-        Bar(198,logo+17,86,1,"#907e65");
-        Text("✦",logo+23,17,jade);
         if(page!=0){MenuPage();return;}
+        float logo=85-edge*.63f;
+        for(int i=0;i<32;i++)
+        {
+            ink.Color=G.Color.Argb(159-5*i,5,9,18);
+            c.DrawRect(0,-edge+6*i,360,-edge+6*(i+1),ink);
+        }
+        Heading("GRIMVEIL",logo,50);
+        Bar(62,logo+22,93,1,"#b89d72");
+        Bar(205,logo+22,93,1,"#b89d72");
+        Seal(180,logo+22,1.48f+.09f*MathF.Sin(menuTime*2));
         if(guide)
         {
             Bar(15,122,330,411,"#f009101b");
@@ -269,16 +274,26 @@ public partial class ArenaView : Android.Views.View
             ActionLabel("Geri",568);
             return;
         }
-        ActionLabel("Son Çan   ·   20 kat",y);
-        Bar(64,y-76,114,34,"#e011141e");
-        Bar(182,y-76,114,34,"#e011141e");
-        Text("Prova  ·  3 kat",y-54,13,jade,121);
-        Text("Anıtlar",y-54,14,gold,239);
-        Bar(15,y+35,330,43,"#cf090e17");
-        Text("Rehber",y+61,13,bone,64);
-        Text("Ayarlar",y+61,13,jade);
-        Text("Ekip",y+61,13,bone,296);
-        foreach(int x in new[]{121,239})Bar(x,y+48,1,16,"#967c59");
+        // Avlunun basamaklarını aşağıya doğru gölgele.
+        for(int i=0;i<40;i++)
+        {
+            ink.Color=G.Color.Argb(6*i,6,10,18);
+            c.DrawRect(0,y-95+4*i,360,y-91+4*i,ink);
+        }
+        Bar(0,y+65,360,640+edge-y-65,"#f0060a12");
+        Bar(40,y-30,280,60,"#f0091421");
+        Bar(40,y-30,280,1,gold);
+        Bar(40,y+29,280,1,gold);
+        foreach(int x in new[]{40,320})Text("◆",y+5,13,gold,x);
+        Heading("Son Çan",y+1,24);
+        Text("20 KAT",y+19,10,jade);
+        Text("Prova   ·   3 kat",y+67,14,bone,105);
+        Text("Anıtlar",y+67,14,bone,255);
+        Text("✦",y+67,13,gold);
+        Bar(36,y+92,288,1,"#635644");
+        Text("Rehber",y+126,13,jade,71);
+        Text("Ayarlar",y+126,13,jade);
+        Text("Ekip",y+126,13,jade,289);
     }
     bool victoryWait=>game.Phase==Phase.Victory && ashes>.03f;
     void Cover()
@@ -324,6 +339,7 @@ public partial class ArenaView : Android.Views.View
         Text($"{game.Health} / {game.MaxHealth}",y+9.5f,9,"#ffffff",93);
         Bar(43,y+15,99,5,"#514255");
         Bar(44,y+16,game.Active?97f*game.Remaining/(game.Duration+game.Extension):.97f*game.Resolve,3,jade);
+        if(game.StoredSoul)Text("Ruh hazır   ·   Sonraki katta",y+45,12,jade);
         Text(game.Room.ToString(),y+13,12,bone,270);
         int sec=(int)game.Time;
         for(int k=0;k<5;k++)
@@ -786,6 +802,7 @@ public partial class ArenaView : Android.Views.View
         }
         if(game.Phase==Phase.Choice)
         {
+            if(transition>0)return true;
             // Hareketten kalan parmak ve sürüklemeler kart seçemez.
             if(e.Action==MotionEventActions.Down){press=pos;offerDown=OfferAt(pos);}
             else if(e.Action==MotionEventActions.Up)
@@ -809,9 +826,9 @@ public partial class ArenaView : Android.Views.View
                 if(page is 4 or 5){LoadoutTap(pos);return true;}
                 if(page!=0){PageTap(pos);return true;}
                 if(guide){if(pos.Y>530){guide=false;Invalidate();}return true;}
-                if(Math.Abs(pos.Y-StartY)<30 && Math.Abs(pos.X-180)<131){practice=false;page=4;Invalidate();}
-                else if(Math.Abs(pos.Y-StartY+59)<21 && Math.Abs(pos.X-180)<117){practice=pos.X<180;page=practice?4:6;Invalidate();}
-                else if(Math.Abs(pos.Y-StartY-60)<26)
+                if(Math.Abs(pos.Y-StartY)<32 && Math.Abs(pos.X-180)<143){practice=false;page=4;Invalidate();}
+                else if(Math.Abs(pos.Y-StartY-62)<25 && Math.Abs(pos.X-180)<145){practice=pos.X<180;page=practice?4:6;Invalidate();}
+                else if(Math.Abs(pos.Y-StartY-121)<26)
                 {
                     if(pos.X<121)guide=true;else page=pos.X<239?1:2;Invalidate();
                 }
@@ -867,7 +884,7 @@ public partial class ArenaView : Android.Views.View
             }
             if(game.ExitOpen && Math.Abs(pos.X-180)<56 && Math.Abs(pos.Y-108)<42)
             {
-                game.NextRoom();
+                if(game.NextRoom() && game.Active){transition=1.15f;beat=0;links=4;}
                 journal.Track(game);
                 clock.Restart();
                 Invalidate();

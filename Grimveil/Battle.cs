@@ -294,7 +294,7 @@ public partial class Battle
         ShardFlash=Feedback=0;
         Room++;
         EntryDamage=DamageTaken;
-        if(Has(Gift.Advance))Resolve=Math.Min(99,Resolve+12);
+        if(Resolve<100 && Has(Gift.Advance))Resolve=Math.Min(99,Resolve+12);
         Protected=Has(Gift.Ward);
         TrialClaimed=false; FrostTime=0;
         Arrival=1.8f; PullTime=0; BeamFlash=0;
@@ -307,6 +307,7 @@ public partial class Battle
         spawn=.65f;
         Potion=null;
         Sound?.Invoke("home");
+        if(Resolve>=100)ReleaseSoul();
         return true;
     }
     public float Remaining, Time, Slash, Hurt;
@@ -369,13 +370,21 @@ public partial class Battle
     {
         if(Enemies.Count==0 || Active || Health==0 || Returning>0) return;
         Resolve=Math.Min(100,Resolve+amount*ChargeRate);
-        if(Resolve>=100)
-        {
-            Surge=SurgeCooldown=0; Souls++; Body=Hero;
-            Extension=0; Remaining = Duration;
-            Sound?.Invoke("rise");
-            Resolve = 0;
-        }
+        if(Resolve<100 || grace>0)return;
+        // Henüz doğmamış düşmanlar da katın hedefine dahildir.
+        if(Kills+1==Goal && Enemies.Count==1 && !Enemies[0].Elite && !Enemies[0].Boss)
+            grace=1;
+        else ReleaseSoul();
+    }
+    float grace;
+    public bool StoredSoul=>Clear && Resolve>=100 && !Active;
+    void ReleaseSoul()
+    {
+        grace=0;
+        Surge=SurgeCooldown=0; Souls++; Body=Hero;
+        Extension=0; Remaining=Duration;
+        Sound?.Invoke("rise");
+        Resolve=0;
     }
 
     public void Step(float dt)
@@ -389,6 +398,7 @@ public partial class Battle
             if(Returning==0 && Room==FloorCount && Clear) Phase=Phase.Victory;
             return;
         }
+        bool waiting=grace>0;
         GuardFlash-=dt;Swift-=dt;Anger-=dt;FrostTime-=dt;Arrival-=dt;
         Feedback-=dt; ShardFlash-=dt;
         if(Active && Health==0)ZeroTime+=Math.Min(dt,Remaining);
@@ -616,6 +626,8 @@ public partial class Battle
                 if(Phase==Phase.Choice)return;
             }
         }
+        // Aynı karedeki son darbe, sürenin bitmesinden önce değerlendirilir.
+        if(waiting && grace>0 && !Clear && (grace-=dt)<=.00001f)ReleaseSoul();
         if(TrialShard is Vector2 trial && Vector2.Distance(Hero,trial)<19)
         {
             TrialClaimed=true;

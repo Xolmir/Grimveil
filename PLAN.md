@@ -1,6 +1,6 @@
 # Grimveil · Geliştirme listesi
 
-24 Aralık 2026 · 09.30 okul sunumu · Telefondaki sürüm 1.16 · Bilgisayardaki sürüm 1.17
+24 Aralık 2026 · 09.30 okul sunumu · Telefondaki sürüm 1.17 · Bilgisayardaki sürüm 1.18
 
 ## Mevcut temel
 
@@ -85,6 +85,12 @@ Her aşamada önceki çalışan paketi koru. Önerilen kesim saati 08.00. Sonras
 - [x] Beş kalıcı anıt, üç kilitli yadigâr, oyun içinde sıralı bildirimler. Hedefler Sunum.txt içinde.
 - [x] Son Çan kat ve süre rekorları, onaylı kayıt silme.
 - [x] Taş duvar çarpışması ve hendek üzerinden ok atışı. Yeni şişe, ayrıntılı ilham kaynakları ve geçmiş görsel kaydı.
+
+### 1.18 · Son düşman ve menüler
+- [x] Son normal düşmanda bir saniyelik bekleme ve sonraki kata dolu ruh taşıma. İki çıkış ve dört boss için testler.
+- [x] Yenilenen ana menü, ayarlar, ekip, ilham kaynakları ve lisanslar.
+- [x] Onaylı tam silme sonrasında giriş, ardından doğrudan Muhafız ile Son Çan.
+- [ ] Arayüz ve geçişleri cihazda doğrula. Tam silmeyi yalnız deneme kaydında sına.
 
 ### B4 · Tam tur provası
 - [ ] İki karakterle 20 katı baştan sona oyna. Başarısız turda geçici güçlerin silindiğini, anıtların korunduğunu ve yeniden açılışta girişin tekrarlanmadığını doğrula.

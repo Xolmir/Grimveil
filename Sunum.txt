@@ -1,9 +1,14 @@
-GRIMVEIL 1.17  /  Okul sunumu
+GRIMVEIL 1.18  /  Okul sunumu
+
+Oyun tasarımı ve yönetimi · İsmail Efe Telli (Xolmir)
+Ekip ekranından İlham Kaynakları ve Lisanslar sayfaları ayrı açılır.
 
 İlk açılışta üç karelik giriş gösterilir. İlerlemek için dokun veya sol alttan Geç'i seç.
 Ayarlar'dan girişi tekrar izle veya ilerlemeyi koruyarak sonraki açılışa koy.
 Son Çan zaferinde üç karelik final açılır. Sonra Ayarlar'dan tekrar izleyebilirsin.
 Tüm kayıtları sil seçeneği onaylanırsa anıtlar, rekorlar, açılan yadigârlar ve ses tercihi silinir.
+Ardından giriş hemen oynar. İzleyince veya geçince Muhafız ile yadigârsız Son Çan başlar.
+Yalnızca girişi göstermek için Ayarlar içindeki Girişi izle seçeneğini kullan.
 
 ANITLAR
 Prova ve Son Çan'da kazanılan anıtlar cihazda saklanır. Bildirimler oyunu durdurmaz.
@@ -85,7 +90,9 @@ RUH ÇUBUĞU
 Zamanla sadece canlı düşman varken saniyede 3 puan birikir.
 Darbeler, savunma öncesi hasarın %85'i kadar puan ekler. Ölümcül vuruş dönüşümü başlatmaz.
 Yadigârsız Muhafızın ilk seviyede çubuğu doldukça vuruş 15’ten 30’a yükselir, hasar azaltma %90’a ulaşır.
-Tam dolunca 10 saniye ruh hâline geçersin. Zincir son saniyelerde kopmaya başlar.
+Son normal düşmanda çubuk dolarsa bir saniye bekler. Bu sürede kat temizlenirse ruh hazır kalır.
+Kuzeyden geçince dönüşüm yeni katta başlar. Bosslarda bekleme olmaz.
+Normalde tam dolunca 10 saniye ruh hâline geçersin. Zincir son saniyelerde kopmaya başlar.
 
 GÖSTERİM
 Sv göstergesine dokun. Karakter değerlerini ve güçlerini incelerken oyun durur.
@@ -96,7 +103,7 @@ Prova seçeneği önceki üç katlık okul demosunu açar.
 
 KAYNAK
 Visual Studio ile Grimveil.sln dosyasını aç.
-Chronicle.cs çizgi roman ve anıt ekranı. Monuments.cs başarımlar ve rekorlar. Talents.cs güçler ve nadirlikler. Summit.cs haritalar ve yeni bosslar. SummitView.cs final ve arazi. GateChapter.cs katlar ve Cellat saldırıları. GateView.cs saldırı uyarıları. Battle.cs savaş, engeller ve odalar. ArenaView.cs çizim ve dokunma. Landscape.cs arazi ve karakterler. Loadout.cs karakter ve yadigâr seçimi. Panels.cs menüler ve istatistikler. AudioBank.cs sesler.
+Chronicle.cs çizgi roman ve anıt ekranı. Monuments.cs başarımlar ve rekorlar. Talents.cs güçler ve nadirlikler. Summit.cs haritalar ve yeni bosslar. SummitView.cs final ve arazi. GateChapter.cs katlar ve Cellat saldırıları. GateView.cs saldırı uyarıları. Battle.cs savaş, engeller ve odalar. ArenaView.cs çizim ve dokunma. Landscape.cs arazi ve karakterler. Loadout.cs karakter ve yadigâr seçimi. MenuPages.cs ayarlar ve ekip. Panels.cs istatistikler. AudioBank.cs sesler.
 .NET 11 ve MAUI Android ile dotnet build Grimveil/Grimveil.csproj
 Oyun mantığı testleri için dotnet run --project Tests
 

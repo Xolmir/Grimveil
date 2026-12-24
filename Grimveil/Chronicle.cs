@@ -6,6 +6,7 @@ public partial class ArenaView
     static Monuments ReadJournal()=>new(Preferences.Default.Get(journalKey,""))
         {Save=data=>Preferences.Default.Set(journalKey,data)};
     Monuments journal=ReadJournal();
+    bool startAfterStory;
     int comic=Preferences.Default.Get(introKey,false)?-1:0;
     float reveal,noticeTime;
     int notice;
@@ -50,7 +51,7 @@ public partial class ArenaView
         }
         float foot=first+height*3+23;
         Text("Geç",foot,13,gold,47);
-        Text(comic%3<2?"Devam   ›":game.Phase==Phase.Victory?"Sonuçlar   ›":"Menü   ›",foot,14,jade,284);
+        Text(comic%3<2?"Devam   ›":game.Phase==Phase.Victory?"Sonuçlar   ›":startAfterStory?"Yola çık   ›":"Menü   ›",foot,14,jade,284);
         if(reveal<1)PostInvalidateOnAnimation();
     }
     void TurnPage(float y,float x)
@@ -62,6 +63,14 @@ public partial class ArenaView
             if(comic<3)Preferences.Default.Set(introKey,true);
             comic=-1;
             if(game.Phase==Phase.Victory)finished=true;
+            else if(startAfterStory)
+            {
+                startAfterStory=false;
+                practice=false;
+                selectedRole=Role.Knight;
+                selectedRelic=Relic.None;
+                NewRun();
+            }
             else page=0;
         }
         reveal=0;
