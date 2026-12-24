@@ -49,6 +49,7 @@ public partial class ArenaView
             c.DrawRect(15,y-1,345,y+height-3,ink);
         }
         float foot=first+height*3+23;
+        Text(english?"TR":"EN",foot,14,bone,177);
         Text("Geç",foot,13,gold,47);
         Text(comic%3<2?"Devam   ›":game.Phase==Phase.Victory?"Sonuçlar   ›":startAfterStory?"Yola çık   ›":"Menü   ›",foot,14,jade,284);
         if(reveal<1)PostInvalidateOnAnimation();
@@ -56,6 +57,8 @@ public partial class ArenaView
     void TurnPage(float y,float x)
     {
         if(reveal<.45f)return;
+        if(Math.Abs(x-177)<39 && Math.Abs(y-(337+Math.Min(206,179+edge*.4f)*1.5f))<22)
+        { SwitchLanguage();return; }
         if(comic%3<2 && !(x<95 && y>314+Math.Min(206,179+edge*.4f)*1.5f-4))comic++;
         else
         {
@@ -83,8 +86,8 @@ public partial class ArenaView
         float y=game.Phase==Phase.Fight?47-edge:-edge+2;
         Bar(54,y,252,38,"#f00a111c");
         Bar(54,y,2,38,gold);
-        Text("Anıt açıldı   ·   "+goal.Title,y+15,13,gold);
-        Text(goal.Reward==Relic.None?goal.Task:"Yeni yadigâr   ·   "+relicNames[(int)goal.Reward],y+30,11,jade);
+        Text(T("Anıt açıldı   ·   ")+T(goal.Title),y+15,13,gold);
+        Text(goal.Reward==Relic.None?goal.Task:T("Yeni yadigâr   ·   ")+T(relicNames[(int)goal.Reward]),y+30,11,jade);
         noticeTime-=dt;
         PostInvalidateOnAnimation();
     }
@@ -93,7 +96,7 @@ public partial class ArenaView
         Bar(0,-edge,360,640+2*edge,"#eb090e18");
         Heading("Anıtlar",53,27);
         int best=journal.BestSeconds;
-        Text($"En yüksek kat   {journal.Floor}/20     ·     En iyi süre   "+(best==0?"—":$"{best/60:00}:{best%60:00}"),80,13,jade);
+        Text((english?$"Top floor   {journal.Floor}/20     ·     Best time   ":$"En yüksek kat   {journal.Floor}/20     ·     En iyi süre   ")+(best==0?"—":$"{best/60:00}:{best%60:00}"),80,13,jade);
         for(int i=0;i<Monuments.Goals.Length;i++)
         {
             var g=Monuments.Goals[i];
@@ -106,7 +109,7 @@ public partial class ArenaView
             ink.TextAlign=G.Paint.Align.Left;
             Text(g.Title,y+23,16,lit?gold:bone,76);
             Text(g.Task,y+44,12,bone,76);
-            Text(g.Reward==Relic.None?"Onur anıtı":"Yadigâr   ·   "+relicNames[(int)g.Reward],y+64,11,jade,76);
+            Text(g.Reward==Relic.None?"Onur anıtı":T("Yadigâr   ·   ")+T(relicNames[(int)g.Reward]),y+64,11,jade,76);
             ink.TextAlign=G.Paint.Align.Center;
             Text(lit?"Açıldı":$"{journal.Counts[i]}/{g.Target}",y+23,12,gold,305);
         }

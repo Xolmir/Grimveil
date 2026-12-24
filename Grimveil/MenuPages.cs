@@ -39,8 +39,9 @@ public partial class ArenaView
         bool confirm=page is ErasePage or ReplayPage;
         if(page==SettingsPage)
         {
-            Section("SES",124);
-            Setting("Ses efektleri",audio.Muted?"Kapalı   ○":"Açık   ●",163);
+            Section("SES VE DİL",108);
+            Setting("Dil",english?"English   ›":"Türkçe   ›",141);
+            Setting("Ses efektleri",audio.Muted?"Kapalı   ○":"Açık   ●",187);
             Section("HİKÂYE",227);
             Setting("Kayıp Vadi","Girişi izle   ›",268);
             bool open=journal.Done(4);
@@ -113,7 +114,8 @@ public partial class ArenaView
         else if(page==TeamPage && Near(491))page=p.X<184?IdeasPage:LicensePage;
         else if(page==SettingsPage)
         {
-            if(Near(163))ToggleSound();
+            if(Math.Abs(p.Y-141)<22)SwitchLanguage();
+            else if(Math.Abs(p.Y-187)<22)ToggleSound();
             else if(Near(268)){comic=0;reveal=0;}
             else if(Near(318) && journal.Done(4)){comic=3;reveal=0;}
             else if(Near(368))page=ReplayPage;
@@ -125,6 +127,8 @@ public partial class ArenaView
             if(page==ErasePage)
             {
                 Preferences.Default.Remove("muted");
+                Preferences.Default.Remove(languageKey);
+                english=false;
                 Preferences.Default.Remove(journalKey);
                 journal=ReadJournal();
                 noticeTime=0;

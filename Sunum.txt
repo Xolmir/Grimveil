@@ -1,8 +1,9 @@
-GRIMVEIL 1.19  /  Okul sunumu
+GRIMVEIL 1.20  /  Okul sunumu
 
 Oyun tasarımı ve yönetimi · İsmail Efe Telli (Xolmir)
 Ekip ekranından İlham Kaynakları ve Lisanslar sayfaları ayrı açılır.
 
+Dil seçimi için Ayarlar → Dil veya çizgi romanın altındaki EN / TR düğmesini kullan. Seçim cihazda saklanır.
 İlk açılışta üç karelik giriş gösterilir. İlerlemek için dokun veya sol alttan Geç'i seç.
 Ayarlar'dan girişi tekrar izle veya ilerlemeyi koruyarak sonraki açılışa koy.
 Son Çan zaferinde üç karelik final açılır. Sonra Ayarlar'dan tekrar izleyebilirsin.

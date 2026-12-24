@@ -62,7 +62,7 @@ public partial class ArenaView
             if(game.Arrival>0 && game.Campaign && !game.Clear)
             {
                 Bar(64,54-edge,232,30,"#ac10121b");
-                Text(game.Room+"   /   "+game.FloorName(game.Room),74-edge,14,bone);
+                Text(game.Room+"   /   "+T(game.FloorName(game.Room)),74-edge,14,bone);
             }
             return;
         }

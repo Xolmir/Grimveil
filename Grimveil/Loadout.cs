@@ -13,7 +13,7 @@ public partial class ArenaView
     {
         bool chooseRole=page==4;
         Bar(0,-edge,360,640+2*edge,"#b1080c15");
-        Text(chooseRole?"I     /     II":RoleName(selectedRole)+"    ·    II / II",42,12,jade);
+        Text(chooseRole?"I     /     II":T(RoleName(selectedRole))+"    ·    II / II",42,12,jade);
         Heading(chooseRole?"Yolcunu seç":"Yadigâr seç",82,26);
         if(chooseRole)
         {

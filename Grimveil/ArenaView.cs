@@ -44,7 +44,7 @@ public partial class ArenaView : SurfaceView
         ink.Color=Tint(color);
         ink.TextSize=size;
         ink.FakeBoldText=true;
-        c.DrawText(s,x,y,ink);
+        c.DrawText(T(s),x,y,ink);
     }
     void Sprite(string name,float x,float y,float w,bool spirit=false)
     {
@@ -183,7 +183,7 @@ public partial class ArenaView : SurfaceView
     {
         DrawBattle();
         Bar(0,-edge,360,640+2*edge,"#d0090b16");
-        Text($"SEVİYE  {game.Level}    ·    TEMEL HASAR +1",62,12,jade);
+        Text(english?$"LEVEL  {game.Level}    ·    BASE DAMAGE +1":$"SEVİYE  {game.Level}    ·    TEMEL HASAR +1",62,12,jade);
         Heading("Bir güç seç",103,27);
         for(int i=0;i<3;i++)
         {
@@ -206,7 +206,7 @@ public partial class ArenaView : SurfaceView
         }
         if(game.Picked<0)Text("Önce bir karta dokun",519,15,gold);
         else ActionLabel("Seçimi Onayla",513);
-        Text(game.Active?$"Ruh süresi durdu   ·   {game.Remaining:0.0} sn":"Savaş durdu",580,12,jade);
+        Text(game.Active?english?FormattableString.Invariant($"Spirit paused   ·   {game.Remaining:0.0}s"):$"Ruh süresi durdu   ·   {game.Remaining:0.0} sn":"Savaş durdu",580,12,jade);
     }
     int offerDown=-1;
     Vector2 press;
@@ -353,7 +353,7 @@ public partial class ArenaView : SurfaceView
                     if(((digits[n][j]-48)&(4>>i))!=0)Bar(x+i*2.75f,y+j*3,2.8f,3,bone);
         }
         for(int i=0;i<Math.Min(3,game.Gifts.Count);i++)Rune(game.Gifts[game.Gifts.Count-Math.Min(3,game.Gifts.Count)+i],217+i*15,y+1,1.45f);
-        Text("Sv "+game.Level,y+13,10,game.LevelFlash>0?jade:bone,301);
+        Text(T("Sv ")+game.Level,y+13,10,game.LevelFlash>0?jade:bone,301);
         Bar(285,y+17,32,3,"#665344");
         Bar(285,y+17,.32f*game.XP,3,"#f7c87a");
         Bar(327,y,4,15,bone);
@@ -362,7 +362,7 @@ public partial class ArenaView : SurfaceView
         if(paused){
             Bar(0,-edge,360,640+2*edge,"#aa090a11");
             Heading("Duraklatıldı",204,25);
-            Text("Karakter   ·   Sv "+game.Level,255,16,jade);
+            Text(T("Karakter   ·   Sv ")+game.Level,255,16,jade);
             ActionLabel("Devam Et",317);
             Text(audio.Muted?"Ses kapalı":"Ses açık",385,16,jade);
             Text("Ana Menü",444,16,bone);
@@ -730,7 +730,7 @@ public partial class ArenaView : SurfaceView
         if(g.Feedback>0)
         {
             float px=Math.Clamp(a,62,298), py=Math.Max(65-edge,b-48-30*(.72f-g.Feedback));
-            string label=$"{g.Source}  −{g.LastLoss}";
+            string label=$"{T(g.Source)}  −{g.LastLoss}";
             Text(label,py+1,15,dark,px+1);
             Text(label,py,15,"#ffb68a",px);
         }
@@ -761,7 +761,7 @@ public partial class ArenaView : SurfaceView
             c.DrawArc(box,angle-58,116,false,ink);
             ink.SetStyle(G.Paint.Style.Fill!);
         }
-        if(g.Active)Text($"{g.Remaining:0.0} sn",56-edge,11,jade,23);
+        if(g.Active)Text(english?FormattableString.Invariant($"{g.Remaining:0.0}s"):$"{g.Remaining:0.0} sn",56-edge,11,jade,23);
         if(g.TrialShard is Vector2 reward)
         {
             Seal(reward.X,reward.Y,1.25f);
@@ -773,7 +773,7 @@ public partial class ArenaView : SurfaceView
             Text(g.Has(Gift.Forge)?"+6":"+3",crystal.Y-21,13,gold,crystal.X);
         }
         if(g.GuardFlash>0)Text(g.GuardText,130-edge,14,jade);
-        else if(g.ShardFlash>0)Text("Mühür   ·   Hasar +"+(g.Has(Gift.Forge)?6:3),119-edge,14,gold);
+        else if(g.ShardFlash>0)Text(T("Mühür   ·   Hasar +")+(g.Has(Gift.Forge)?6:3),119-edge,14,gold);
         if(g.Potion is Vector2 p)
         {
             Sprite("flask_red",p.X,p.Y+3*MathF.Sin(g.Time*6),29);

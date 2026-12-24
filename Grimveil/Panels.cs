@@ -34,14 +34,14 @@ public partial class ArenaView
     void Powers(bool detail)
     {
         Bar(37,372,286,1,"#846853");
-        Text(relicNames[(int)game.Relic]+(game.Shards>0?"   ·   +"+game.Shards*(game.Has(Gift.Forge)?6:3):""),390,12,gold);
+        Text(T(relicNames[(int)game.Relic])+(game.Shards>0?"   ·   +"+game.Shards*(game.Has(Gift.Forge)?6:3):""),390,12,gold);
         if(PowerPages>1)
         {
             Text("‹",392,18,bone,43);
             Text($"{powerPage+1}/{PowerPages}   ›",390,12,bone,301);
         }
         if(detail && game.Relic!=Relic.None)
-            Text(boons[(int)game.Relic]+"  /  "+costs[(int)game.Relic],408,10,bone);
+            Text(T(boons[(int)game.Relic])+"  /  "+T(costs[(int)game.Relic]),408,10,bone);
         if(game.Gifts.Count==0)Text("Henüz bir güç seçilmedi",437,13);
         for(int i=powerPage*5;i<Math.Min(game.Gifts.Count,powerPage*5+5);i++)
         {
@@ -57,14 +57,14 @@ public partial class ArenaView
     void Character()
     {
         var g=game;
-        Panel(g.Active?"Son Direniş":RoleName(g.Role),$"Seviye {g.Level}   ·   {g.XP} / 100 deneyim");
+        Panel(g.Active?"Son Direniş":RoleName(g.Role),english?$"Level {g.Level}   ·   {g.XP} / 100 XP":$"Seviye {g.Level}   ·   {g.XP} / 100 deneyim");
         Pair("Can",$"{g.Health} / {g.MaxHealth}",151);
         Pair("Hasar   /   Menzil",$"{g.Damage}   /   {g.Reach}",182);
-        Pair("Saldırı aralığı",$"{g.Delay:0.00} sn",213);
-        Pair("Hareket hızı",$"{g.Speed} birim/sn",244);
-        Pair("Hasar azaltma",$"%{100*g.Reduction:0.#}",275);
-        Pair("Ruh süresi",$"{g.Duration} sn",306);
-        Pair(g.Active?"Kalan süre":"Ruh birikimi",g.Active?$"{g.Remaining:0.0} sn":$"%{g.Resolve:0}",337);
+        Pair("Saldırı aralığı",english?FormattableString.Invariant($"{g.Delay:0.00}s"):$"{g.Delay:0.00} sn",213);
+        Pair("Hareket hızı",english?$"{g.Speed} units/s":$"{g.Speed} birim/sn",244);
+        Pair("Hasar azaltma",english?FormattableString.Invariant($"{100*g.Reduction:0.#}%"):$"%{100*g.Reduction:0.#}",275);
+        Pair("Ruh süresi",english?$"{g.Duration}s":$"{g.Duration} sn",306);
+        Pair(g.Active?"Kalan süre":"Ruh birikimi",english?(g.Active?FormattableString.Invariant($"{g.Remaining:0.0}s"):$"{g.Resolve:0}%"):g.Active?$"{g.Remaining:0.0} sn":$"%{g.Resolve:0}",337);
         Powers(true);
         ActionLabel(fromPause?"Geri":"Savaşa Dön",550);
     }
@@ -73,13 +73,13 @@ public partial class ArenaView
         var g=game;
         bool win=g.Phase==Phase.Victory;
         Panel(win?(g.Campaign?"Vadi özgür":"Zirveye ulaştın"):"Yolculuk sona erdi",
-            $"Kat {g.Room} / {g.FloorCount}   ·   Seviye {g.Level}   ·   {(int)g.Time/60:00}:{(int)g.Time%60:00}");
+            english?$"Floor {g.Room} / {g.FloorCount}   ·   Level {g.Level}   ·   {(int)g.Time/60:00}:{(int)g.Time%60:00}":$"Kat {g.Room} / {g.FloorCount}   ·   Seviye {g.Level}   ·   {(int)g.Time/60:00}:{(int)g.Time%60:00}");
         Pair("Düşman  /  Boss",$"{g.Defeated-g.Bosses}  /  {g.Bosses}",150);
         Pair("Verilen hasar",g.DamageDone.ToString(),179);
         Pair("Alınan hasar",g.DamageTaken.ToString(),208);
         Pair("İyileşme",$"+{g.Healing}",237);
         Pair("Ruh ayrılması",g.Souls.ToString(),266);
-        Pair("Sıfır canda geçen süre",$"{g.ZeroTime:0.0} sn",295);
+        Pair("Sıfır canda geçen süre",english?FormattableString.Invariant($"{g.ZeroTime:0.0}s"):$"{g.ZeroTime:0.0} sn",295);
         Pair("Ölümden dönüş",g.Rescues.ToString(),324);
         Pair(win?"Kalan can":"Ölüm sebebi",win?$"{g.Health} / {g.MaxHealth}":g.Cause,353);
         Powers(false);
