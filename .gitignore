@@ -11,3 +11,5 @@
 *.user
 *.keystore
 !/Effects.py
+!/README.md
+!/docs/
