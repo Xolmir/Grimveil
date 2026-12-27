@@ -921,7 +921,3 @@ public partial class ArenaView : SurfaceView
         return true;
     }
 }
-
-
-
-

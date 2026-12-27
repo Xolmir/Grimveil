@@ -21,13 +21,20 @@ public sealed class Scores(IScoreRepository repository)
         if (GameRules.Check(input) is string error) throw new ArgumentException(error);
         return await repository.Insert(new Run
         {
-            Id=input.Id, PlayerId=player, Hero=input.Hero, Floor=input.Floor, Kills=input.Kills,
-            Seconds=input.Seconds, Won=input.Won, Practice=input.Practice, PlayedAt=DateTime.UtcNow
+            Id = input.Id,
+            PlayerId = player,
+            Hero = input.Hero,
+            Floor = input.Floor,
+            Kills = input.Kills,
+            Seconds = input.Seconds,
+            Won = input.Won,
+            Practice = input.Practice,
+            PlayedAt = DateTime.UtcNow
         });
     }
-    public Task<RunDto[]> History(string player)=>repository.Recent(player);
-    public Task<RunDto[]> AdminHistory()=>repository.Recent(null);
-    public Task<RunDto[]> Leaders()=>repository.Leaders();
-    public Task<Summary> Stats(string player)=>repository.Stats(player);
-    public Task<bool> Remove(Guid id)=>repository.Remove(id);
+    public Task<RunDto[]> History(string player) => repository.Recent(player);
+    public Task<RunDto[]> AdminHistory() => repository.Recent(null);
+    public Task<RunDto[]> Leaders() => repository.Leaders();
+    public Task<Summary> Stats(string player) => repository.Stats(player);
+    public Task<bool> Remove(Guid id) => repository.Remove(id);
 }

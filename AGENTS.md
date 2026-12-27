@@ -14,4 +14,3 @@ dotnet run --project Tests
 dotnet build Grimveil/Grimveil.csproj -f net11.0-android
 dotnet build Grimveil/Grimveil.csproj -f net11.0-windows10.0.19041.0
 ```
-

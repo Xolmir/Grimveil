@@ -34,4 +34,3 @@ input{display:block;border:1px solid #475867;background:#0e1720;padding:10px;wid
 #stats{display:flex;gap:5%;color:var(--dim);font-size:13px}
 #stats b{display:block;font-size:23px;color:var(--gold);margin-top:20px}
 @media(max-width:800px){main{display:block}aside{min-height:210px;background-position:center 56%}aside div{padding:20px}aside p{margin-bottom:0;color:#eee}h1{font-size:34px}h2{font-size:27px;margin-top:22px}header{padding:16px 0}nav{gap:16px}body{font-size:14px}.row{min-height:70px}.row>*:first-child{padding-left:4px}.row i{font-size:11px}#account{padding:6px 12px}dialog{padding:20px}}
-

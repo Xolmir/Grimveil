@@ -102,4 +102,3 @@ public partial class ArenaView
         clock.Restart();
     }
 }
-

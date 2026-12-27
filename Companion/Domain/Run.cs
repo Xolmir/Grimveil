@@ -31,4 +31,3 @@ public static class GameRules
         return null;
     }
 }
-

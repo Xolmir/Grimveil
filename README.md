@@ -1,4 +1,47 @@
-# Grimveil
+[Yerel web paneli](http://127.0.0.1:5237/) · [Yerel Swagger](http://127.0.0.1:5237/swagger/) · [64 saniyelik demo GIF](docs/companion/demo.gif)
+
+# Grimveil · Vadi kayıtları
+
+Grimveil, yirmi katlık bir aksiyon oyunudur. **Companion** tamamlanan seferleri SQLite'ta saklar. Web panelinden oyuncuların en iyi sonuçlarını karşılaştırabilir, kendi seferlerini inceleyebilir ve yönetici hesabıyla hatalı kayıtları silebilirsin. Uygulama yerelde çalışır. Bulut yayını yapılmadı.
+
+## Hızlı başlangıç
+
+Depo kökünde .NET 10 SDK ile aşağıdaki komutu çalıştır. .NET 11 SDK ve ASP.NET Core 10 çalışma zamanı da kullanılabilir. Yalnız paneli denemek için MAUI, Android SDK veya Python gerekmez.
+
+```sh
+dotnet run --project Companion
+```
+
+1. [Paneli aç](http://127.0.0.1:5237/). İlk açılış migration'ları uygular ve dört hesaba toplam 12 örnek sefer ekler.
+2. **Giriş yap** üzerinden hesap oluştur veya `Companion/.local/demo.txt` dosyasındaki yerel parolaları kullan. Vaelis yönetici, Selin, Korin ve Riven oyuncudur. Bu dosyayı paylaşma.
+3. **Seferlerim** kişisel geçmişi ve ana oyun istatistiklerini gösterir. Prova turları sıralamaya girmez. **Yönetim** son 50 seferi listeler ve onayla tek kayıt siler.
+4. Yeni sonuç eklemek için Windows'ta oyun sonunda **Skoru gönder** düğmesini kullan. Android'de önce USB hata ayıklama bağlantısıyla `adb reverse tcp:5237 tcp:5237` çalıştır. Oyun sunucu kapalıyken de oynanır.
+
+**Swagger ile deneme.** `POST /api/auth/login` için `name` ve `password` gir. Dönen `token` değerini Authorize alanına yapıştır. `POST /api/runs` için aşağıdaki örneği kullan. İlk kayıt 204, aynı kimlik tekrar gönderilirse 409 döner. `GET /api/runs` ile geçmişi kontrol et. `POST /api/auth/logout` hesaptaki tüm oturumları sonlandırır.
+
+```json
+{"id":"9310de63-678a-447c-894a-b538e010876f","hero":"Hunter","floor":3,"kills":9,"seconds":75,"practice":true,"won":true}
+```
+
+## Mimari ve doğrulama
+
+Web ve MAUI yalnız REST üzerinden skor gönderir. ASP.NET Core Identity ve JWT oturumu doğrular. API katmanı DTO alır. Application içindeki Scores, Domain kurallarını uygular ve DI ile verilen IScoreRepository üzerinden Infrastructure katmanındaki EF Core SQLite deposunu kullanır. [Veri modeli](docs/companion/er.md) · [Ajan düzeni](AGENTS.md) · [İstemler ve düzeltmeler](PROMPTS.md)
+
+Örnek yapılandırma [appsettings.example.json](Companion/appsettings.example.json) üzerinden yüklenir. Yerel ayarları `Companion/appsettings.json` veya `ConnectionStrings__Game`, `Demo__AdminPassword`, `Demo__UserPassword` ortam değişkenleriyle geçersiz kılabilirsin. Sunucu her açılışta yeni imzalama anahtarı üretir. Panel oturumu bellekte tutar. Yerel demo istemcinin bildirdiği skorun biçimini ve sınırlarını denetler. Savaşın kendisini sunucuda yeniden oynatmaz.
+
+```sh
+dotnet test Companion.Tests
+```
+
+<p><img src="docs/companion/desktop.png" width="71%" alt="Masaüstü sıralaması"> <img src="docs/companion/mobile.png" width="21%" alt="Mobil sefer geçmişi"></p>
+
+### Yapay zekâ kullanım beyanı
+
+OpenAI Codex uygulama kodu, testler ve belgelerin hazırlanmasında kullanıldı. Antigravity üzerinden Gemini Neon High görev planı ve inceleme soruları üretti. Özgün oyun görsellerinde OpenAI ImageGen kullanıldı.
+
+## Grimveil oyunu
+
+
 
 **Android ve Windows için piksel sanatlı bir aksiyon roguelite’ı** · C# · .NET MAUI · Türkçe / English
 
