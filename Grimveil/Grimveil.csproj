@@ -26,6 +26,7 @@
 <RuntimeIdentifiers>android-arm64;android-arm;android-x64</RuntimeIdentifiers>
 </PropertyGroup>
 <ItemGroup><PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+<EmbeddedResource Include="Art/menu.png" LogicalName="gate.png" />
 <MauiIcon Include="Resources/AppIcon/appicon.svg" Color="#161522"/>
 <MauiSplashScreen Include="Resources/AppIcon/appicon.svg" Color="#161522" BaseSize="96,96"/>
 <AndroidAsset Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" Include="Art/*" Link="%(Filename)%(Extension)" />

@@ -12,7 +12,7 @@ using System.Security.Claims;
 
 public record Credentials([Required, RegularExpression(@"^[a-zA-Z0-9_]{3,20}$")] string Name,
     [Required, StringLength(128, MinimumLength = 10)] string Password);
-public record Session(string Token, string Role, string Name);
+public record Session(string Token, string Role, string Name, string PlayerId, DateTime Expires);
 
 [ApiController, Route("api/auth")]
 public class AuthController(UserManager<IdentityUser> users, SymmetricSecurityKey key) : ControllerBase
@@ -32,7 +32,7 @@ public class AuthController(UserManager<IdentityUser> users, SymmetricSecurityKe
     }
 
     [HttpPost("login")]
-    public async Task<ActionResult<Session>> Login(Credentials input)
+    public async Task<ActionResult<Session>> Login(Credentials input, [FromQuery] bool device = false)
     {
         var user = await users.FindByNameAsync(input.Name);
         if (user == null || await users.IsLockedOutAsync(user)) return Unauthorized();
@@ -43,11 +43,13 @@ public class AuthController(UserManager<IdentityUser> users, SymmetricSecurityKe
         }
         await users.ResetAccessFailedCountAsync(user);
         var role = await users.IsInRoleAsync(user, "Admin") ? "Admin" : "User";
+        var expires = device ? DateTime.UtcNow.AddDays(30) : DateTime.UtcNow.AddHours(2);
+        if (device) role = "User";
         var token = new JwtSecurityToken("Grimveil", "Companion",
             [new Claim("sub",user.Id),new Claim("name",user.UserName!),new Claim("role",role),
-             new Claim("ver",user.SecurityStamp!)], expires: DateTime.UtcNow.AddHours(2),
+             new Claim("ver",user.SecurityStamp!)], expires: expires,
              signingCredentials: new(key, SecurityAlgorithms.HmacSha256));
-        return new Session(new JwtSecurityTokenHandler().WriteToken(token), role, user.UserName!);
+        return new Session(new JwtSecurityTokenHandler().WriteToken(token), role, user.UserName!, user.Id, expires);
     }
 
     [Authorize, HttpPost("logout")]

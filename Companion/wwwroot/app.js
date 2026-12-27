@@ -64,13 +64,13 @@ async function show(view){
       if(rev!==revision)return;
       ['Sefer','Zafer','En iyi kat','Düşman'].forEach((t,i)=>add(add(stats,'div',t),'b',[s.games,s.wins,s.highest,s.kills][i]));
     }
-    if(!rows.length)return add(list,'p','Henüz kayıt yok. Oyun sonunda “Skoru gönder” seçeneğini kullan.');
+    if(!rows.length)return add(list,'p','Henüz kayıt yok. Oyunda bu hesapla tamamladığın seferler otomatik eklenir.');
     const head=add(list,'div','');head.className='row';
     ['#',rank||admin?'Oyuncu':'Tarih','Kat','Düşman',admin?'İşlem':'Süre'].forEach(t=>add(head,'span',t));
     rows.forEach((r,i)=>{
       const row=add(list,'div','');row.className='row';
       add(row,'span',i+1);
-      const name=add(row,'b',rank||admin?r.player:new Date(r.playedAt).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}));
+      const name=add(row,'b',rank||admin?r.player:new Date(/(Z|[+-]\d\d:\d\d)$/.test(r.playedAt)?r.playedAt:r.playedAt+'Z').toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}));
       add(name,'i',(r.hero==='Knight'?'Şövalye':'Avcı')+(r.practice?' · Prova':''));
       add(row,'span',r.won?'Zafer':r.floor).className=r.won?'win':'';
       add(row,'span',r.kills);

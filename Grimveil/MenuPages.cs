@@ -49,7 +49,9 @@ public partial class ArenaView
             bool open=journal.Done(4);
             Setting("Son Çan",open?"Finali izle   ›":"20. katı bitir",318,open);
             Setting("Girişi sonraki açılışta göster","›",368);
-            Section("KAYITLAR",431);
+            Setting(ScoresClient.Offline?(english?"Offline":"Çevrimdışı"):ScoresClient.Name,
+                ScoresClient.Offline?(english?"Sign in   ›":"Giriş yap   ›"):(english?"Sign out   ›":"Çıkış yap   ›"),417);
+            Text(ScoresClient.Status(english),448,11,jade);
             Text("Tüm kayıtları sil",478,15,"#ff997e");
             Text("Anıtlar, rekorlar ve tercihler",501,12,"#bfb7b0");
         }
@@ -121,6 +123,7 @@ public partial class ArenaView
             else if(Near(268)){comic=0;reveal=0;}
             else if(Near(318) && journal.Done(4)){comic=3;reveal=0;}
             else if(Near(368))page=ReplayPage;
+            else if(Near(417)){audio.Stop();ScoresClient.SignOut();}
             else if(Near(475))page=ErasePage;
         }
         else if((page is ErasePage or ReplayPage) && Near(433,116))

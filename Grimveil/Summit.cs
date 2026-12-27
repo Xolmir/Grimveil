@@ -43,7 +43,9 @@ public partial class Battle
     }
     public Vector2 DropPoint(Vector2 pos)
     {
-        bool Safe(Vector2 p)=>Inside(p) && !Blocked(p) && !Tiles.Any(t=>t.Kind=='L' && t.Contains(p,12));
+        // The visible lava surface is 30 units below its hero-centre collision box.
+        bool Safe(Vector2 p)=>Inside(p) && !Blocked(p) && !Tiles.Any(t=>t.Kind=='L' &&
+            (t.Contains(p,12) || t.Contains(p-new Vector2(0,30),18)));
         if(Safe(pos))return pos;
         for(int r=14;r<320;r+=10)
             for(int i=0;i<12;i++)

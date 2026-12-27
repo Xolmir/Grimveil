@@ -23,7 +23,14 @@ public record MotionEvent(MotionEventActions Action,float X,float Y)
 public abstract class SurfaceView:Microsoft.UI.Xaml.Controls.Grid
 {
     readonly Microsoft.UI.Xaml.Controls.Image screen=new(){Stretch=Microsoft.UI.Xaml.Media.Stretch.Fill};
-    readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromMilliseconds(16)};
+    Stream? frameStream;
+    long nextFrame;
+    long lastDraw;
+    readonly bool diagnostics=Environment.GetEnvironmentVariable("GRIMVEIL_FPS")=="1";
+    readonly System.Diagnostics.Stopwatch meter=new();
+    int frames;
+    double drawMs,copyMs;
+    void OnRendering(object? sender,object args)=>RenderFrame();
     readonly HashSet<VirtualKey> keys=new();
     WriteableBitmap? frame;
     SKBitmap? buffer;
@@ -38,10 +45,10 @@ public abstract class SurfaceView:Microsoft.UI.Xaml.Controls.Grid
         Current=this;
         IsTabStop=true;
         Children.Add(screen);
-        Loaded+=(_,_)=>{Focus(FocusState.Programmatic);timer.Start();};
-        Unloaded+=(_,_)=>{timer.Stop();ReleaseFrame();};
+        Loaded+=(_,_)=>{Focus(FocusState.Programmatic);Invalidate();Microsoft.UI.Xaml.Media.CompositionTarget.Rendering+=OnRendering;};
+        Unloaded+=(_,_)=>{Microsoft.UI.Xaml.Media.CompositionTarget.Rendering-=OnRendering;ReleaseFrame();};
         SizeChanged+=(_,_)=>Invalidate();
-        timer.Tick+=(_,_)=>RenderFrame();
+
         PointerPressed+=(_,e)=>{
             if(pointer!=null)return;
             Focus(FocusState.Pointer);
@@ -75,32 +82,54 @@ public abstract class SurfaceView:Microsoft.UI.Xaml.Controls.Grid
     }
     void ReleaseFrame()
     {
-        canvas?.Dispose();buffer?.Dispose();frame=null;canvas=null;buffer=null;
+        frameStream?.Dispose();frameStream=null;canvas?.Dispose();buffer?.Dispose();frame=null;canvas=null;buffer=null;
     }
     void RenderFrame()
     {
-        if(!dirty || Width<2 || Height<2)return;
+        if(!dirty || Width<2 || Height<2 || Environment.TickCount64<nextFrame)return;
+        // Avoid redrawing the full bitmap at 120–144 Hz on high refresh displays.
+        long now=System.Diagnostics.Stopwatch.GetTimestamp();
+        if(System.Diagnostics.Stopwatch.GetElapsedTime(lastDraw,now).TotalMilliseconds<13)return;
+        lastDraw=now;
+        nextFrame=0;
         dirty=false;
         if(frame==null || frame.PixelWidth!=Width || frame.PixelHeight!=Height)
         {
             ReleaseFrame();
             frame=new WriteableBitmap(Width,Height);
             screen.Source=frame;
+            frameStream=frame.PixelBuffer.AsStream();
             var info=new SKImageInfo(Width,Height,SKColorType.Bgra8888,SKAlphaType.Premul);
             buffer=new SKBitmap(info);
             canvas=new Drawing.Canvas(new SKCanvas(buffer));
         }
+        if(diagnostics && !meter.IsRunning)meter.Start();
+        double start=meter.Elapsed.TotalMilliseconds;
         OnDraw(canvas!);
-        using(var stream=frame.PixelBuffer.AsStream())stream.Write(buffer!.GetPixelSpan());
+        double drawn=meter.Elapsed.TotalMilliseconds;
+        frameStream!.Position=0;
+        frameStream.Write(buffer!.GetPixelSpan());
         frame.Invalidate();
+        if(diagnostics)
+        {
+            drawMs+=drawn-start;
+            copyMs+=meter.Elapsed.TotalMilliseconds-drawn;
+            frames++;
+            if(meter.ElapsedMilliseconds>=2000)
+            {
+                System.IO.File.AppendAllText(System.IO.Path.Combine(AppContext.BaseDirectory,"fps.log"),
+                    $"{frames/meter.Elapsed.TotalSeconds:F1} fps | {drawMs/frames:F2} draw | {copyMs/frames:F2} copy ms\n");
+                frames=0;drawMs=copyMs=0;meter.Restart();
+            }
+        }
 #if GRIMVEIL_CHECK
         if(this is ArenaView arena)arena.CheckFrame(buffer!);
 #endif
     }
-    public void Invalidate()=>dirty=true;
+    public void Invalidate(){dirty=true;nextFrame=0;}
     protected void SetWillNotDraw(bool unused){}
     protected void PostInvalidateOnAnimation()=>Invalidate();
-    protected void PostInvalidateDelayed(int milliseconds)=>Invalidate();
+    protected void PostInvalidateDelayed(int milliseconds){dirty=true;nextFrame=Environment.TickCount64+milliseconds;}
     public virtual void OnWindowFocusChanged(bool hasWindowFocus){if(!hasWindowFocus)keys.Clear();}
     public abstract bool OnTouchEvent(MotionEvent? e);
     protected abstract void OnDraw(Drawing.Canvas canvas);

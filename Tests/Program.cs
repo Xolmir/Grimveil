@@ -448,6 +448,8 @@ for(int seed=0;seed<250;seed++)
         foreach(var t in g.Tiles.Where(t=>t.Kind=='L'))
         {
             var drop=g.DropPoint(Center(t));
+            var visible=g.DropPoint(Center(t)+new Vector2(0,30));
+            Check(!g.Tiles.Any(x=>x.Kind=='L' && x.Contains(visible-new Vector2(0,30),18)));
             Check(!g.Blocked(drop) && !g.Tiles.Any(x=>x.Burns(drop+new Vector2(0,30))));
         }
         foreach(var point in new Vector2[]{new(45,225),new(310,215),new(48,535),new(310,535),new(180,205)})

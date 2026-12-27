@@ -12,7 +12,7 @@ public class App : Application
 {
     protected override Window CreateWindow(IActivationState? state)
     {
-        var window=new Window(new ContentPage { Content=new Arena(), BackgroundColor=Colors.Black });
+        var window=new Window(new AccountPage());
 #if WINDOWS
         window.Width=420;
         window.Height=Math.Min(910,DeviceDisplay.MainDisplayInfo.Height/DeviceDisplay.MainDisplayInfo.Density-105);

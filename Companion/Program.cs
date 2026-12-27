@@ -19,7 +19,14 @@ services.AddIdentityCore<IdentityUser>(o => o.Password.RequiredLength = 10)
     .AddRoles<IdentityRole>().AddEntityFrameworkStores<Database>();
 services.AddScoped<IScoreRepository, ScoreRepository>();
 services.AddScoped<Scores>();
-var key = new SymmetricSecurityKey(RandomNumberGenerator.GetBytes(32));
+// Keep device sessions valid when the local service restarts.
+var keyPath = Path.Combine(local, "signing.key");
+if (!File.Exists(keyPath))
+{
+    using var output = new FileStream(keyPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+    output.Write(RandomNumberGenerator.GetBytes(32));
+}
+var key = new SymmetricSecurityKey(File.ReadAllBytes(keyPath));
 services.AddSingleton(key);
 services.AddAuthentication("Bearer").AddJwtBearer(o =>
 {

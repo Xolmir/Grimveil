@@ -68,7 +68,11 @@ public partial class ArenaView : SurfaceView
         c.Scale(scale,scale);
         edge=top/scale;
         game.Bottom=Math.Min(735,640+edge-43);
+        #if WINDOWS
+        float dt=Math.Min(.25f,(float)clock.Elapsed.TotalSeconds);
+#else
         float dt=Math.Min(.05f,(float)clock.Elapsed.TotalSeconds);
+#endif
         clock.Restart();
         if(comic>=0)
         {
@@ -99,8 +103,15 @@ public partial class ArenaView : SurfaceView
 #if WINDOWS
                 if(!touching)game.Direction=Keyboard();
 #endif
-                game.Step(dt);
+                // Limit each collision step while keeping pace on slower Windows displays.
+                int steps=Math.Max(1,(int)MathF.Ceiling(dt/.05f));
+                for(int step=0;step<steps;step++)
+                {
+                    game.Step(dt/steps);
+                    if(game.Phase!=Phase.Fight || game.Active!=active || game.Room!=room)break;
+                }
                 journal.Track(game);
+                SaveResult();
                 if(game.Phase==Phase.Choice)offerDown=-1;
                 if(game.Room!=room){ touching=false; ashes=0; }
                 if(playing && game.Phase==Phase.Defeat)
@@ -311,6 +322,14 @@ public partial class ArenaView : SurfaceView
         else if(!victoryWait)Report();
     }
     Guid runId;
+    void SaveResult()
+    {
+        if(runId==Guid.Empty || game.Phase is not (Phase.Defeat or Phase.Victory))return;
+        var result=new Upload(runId,game.Role.ToString(),game.Room,game.Defeated,
+            Math.Max(1,(int)game.Time),game.Phase==Phase.Victory,!game.Campaign);
+        runId=Guid.Empty;
+        ScoresClient.Store(result,()=>Invalidate());
+    }
     void NewRun()
     {
         runId=Guid.NewGuid();
@@ -815,7 +834,7 @@ public partial class ArenaView : SurfaceView
                 int hit=OfferAt(pos);
                 if(hit==offerDown && Vector2.Distance(press,pos)<12)
                 {
-                    if(hit==3 && game.Confirm()){powerPage=PowerPages-1;clock.Restart();}
+                    if(hit==3 && game.Confirm()){SaveResult();powerPage=PowerPages-1;clock.Restart();}
                     else if(game.Mark(hit))audio.Play("chime");
                     Invalidate();
                 }
@@ -848,17 +867,7 @@ public partial class ArenaView : SurfaceView
                 }
                 if(PagePowers(pos))return true;
                 if(Math.Abs(pos.Y-534)<30)NewRun();
-                else if(Math.Abs(pos.Y-594)<27)
-                {
-                    if(pos.X<180){game=new();audio.Stop();Invalidate();}
-                    else
-                    {
-                        var result=new Upload(runId,game.Role.ToString(),game.Room,game.Defeated,
-                            Math.Max(1,(int)Math.Ceiling(game.Time)),game.Phase==Phase.Victory,!game.Campaign);
-                        _=Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!.Navigation
-                            .PushModalAsync(new UploadPage(result,english));
-                    }
-                }
+                else if(Math.Abs(pos.Y-594)<27){game=new();audio.Stop();Invalidate();}
                 return true;
             }
             if(sheet)
