@@ -1,4 +1,6 @@
-﻿using Android.App;
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 İsmail Efe Telli (Xolmir)
+using Android.App;
 using Android.Runtime;
 
 namespace Grimveil;

@@ -12,6 +12,7 @@
 *.keystore
 !/Effects.py
 !/README.md
+!/LICENSE
 !/docs/
 !/Companion/
 !/Companion.Tests/
