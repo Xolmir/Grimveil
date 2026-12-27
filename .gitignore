@@ -29,3 +29,4 @@
 **/*.pfx
 **/*.pem
 !/dotnet-tools.json
+Companion/appsettings.json

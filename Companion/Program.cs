@@ -8,10 +8,11 @@ using System.Security.Cryptography;
 
 var builder = WebApplication.CreateBuilder(args);
 if (builder.Configuration["urls"] == null) builder.WebHost.UseUrls("http://127.0.0.1:5237");
+builder.Configuration.AddJsonFile("appsettings.example.json", optional:false).AddJsonFile("appsettings.json",optional:true).AddEnvironmentVariables().AddCommandLine(args);
 var local = Directory.CreateDirectory(Path.Combine(builder.Environment.ContentRootPath, ".local")).FullName;
 var services = builder.Services;
 services.AddDbContext<Database>(o => o.UseSqlite(builder.Configuration.GetConnectionString("Game")
-    ?? $"Data Source={Path.Combine(local,"companion.db")}"));
+    ?? throw new InvalidOperationException("ConnectionStrings__Game gerekli.")));
 services.AddIdentityCore<IdentityUser>(o => o.Password.RequiredLength=10)
     .AddRoles<IdentityRole>().AddEntityFrameworkStores<Database>();
 services.AddScoped<IScoreRepository,ScoreRepository>();
@@ -52,3 +53,4 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
+

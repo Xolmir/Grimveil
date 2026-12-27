@@ -29,7 +29,7 @@ public static class Seed
                 ? preset : Convert.ToBase64String(RandomNumberGenerator.GetBytes(18))+"aA1!";
             Ensure(await users.CreateAsync(user,password));
             Ensure(await users.AddToRoleAsync(user,role));
-            credentials.Add($"{role}   {name}   {password}");
+            if(string.IsNullOrEmpty(config[$"Demo:{role}Password"])) credentials.Add($"{role}   {name}   {password}");
             for(int i=0;i<3;i++)
                 db.Runs.Add(new Run{Id=Guid.NewGuid(),PlayerId=user.Id,Hero=i%2==0?"Knight":"Hunter",
                     Floor=floor-i*4,Kills=kills-i*13,Seconds=seconds-i*38,Won=floor==20 && i==0,
@@ -44,3 +44,4 @@ public static class Seed
         if(!result.Succeeded)throw new InvalidOperationException(string.Join(", ",result.Errors.Select(e=>e.Code)));
     }
 }
+

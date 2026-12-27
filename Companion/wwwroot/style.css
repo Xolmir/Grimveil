@@ -9,7 +9,7 @@ button{background:none;border:none;padding:10px 0;cursor:pointer;font-weight:600
 button:hover,a:hover{color:white}
 #account,#submit{border:1px solid #ae8b5c;padding:8px 20px;color:var(--gold);border-radius:4px}
 main{display:grid;grid-template-columns:36% 1fr;gap:5%}
-aside{background:linear-gradient(transparent 38%,#060c13f7),url(gate.png) center 57%/cover;min-height:640px;display:flex;align-items:end;border:1px solid #35414a;border-radius:6px}
+aside{background:linear-gradient(transparent 38%,#060c13f7),url(assets/gate.png) center 57%/cover;min-height:640px;display:flex;align-items:end;border:1px solid #35414a;border-radius:6px}
 aside div{padding:9%}
 small{font-size:11px;font-weight:700;letter-spacing:3px;color:var(--gold)}
 h1,h2{font:normal 42px/1.1 Georgia;margin:12px 0}
@@ -34,3 +34,4 @@ input{display:block;border:1px solid #475867;background:#0e1720;padding:10px;wid
 #stats{display:flex;gap:5%;color:var(--dim);font-size:13px}
 #stats b{display:block;font-size:23px;color:var(--gold);margin-top:20px}
 @media(max-width:800px){main{display:block}aside{min-height:210px;background-position:center 56%}aside div{padding:20px}aside p{margin-bottom:0;color:#eee}h1{font-size:34px}h2{font-size:27px;margin-top:22px}header{padding:16px 0}nav{gap:16px}body{font-size:14px}.row{min-height:70px}.row>*:first-child{padding-left:4px}.row i{font-size:11px}#account{padding:6px 12px}dialog{padding:20px}}
+
