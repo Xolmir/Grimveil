@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grimveil · Vadi kayıtları</title><link rel="stylesheet" href="style.css">
+<header><strong>⚔ &nbsp; GRIMVEIL</strong><button id="account">Giriş yap</button></header>
+<main>
+<aside><div><small>GRIMVEIL &nbsp; / &nbsp; 20 KAT</small><h1>Vadi kayıtları</h1><p>Her savaşçının en iyi seferi burada iz bırakır.</p></div></aside>
+<section>
+<nav><button data-view="leaders" class="active">Sıralama</button><button data-view="runs">Seferlerim</button><button hidden id="admin" data-view="admin/runs">Yönetim</button></nav>
+<div id="stats"></div>
+<h2 id="title">En iyi seferler</h2>
+<p id="info"></p>
+<div id="list"></div>
+<footer><span id="who">Ziyaretçi</span><a href="/swagger">API belgeleri ↗</a></footer>
+</section>
+</main>
+<dialog><form>
+<button type="button" id="close" aria-label="Kapat">×</button><small>GRIMVEIL</small><h2 id="action">Giriş yap</h2>
+<label>Oyuncu adı<input required name="user" autocomplete="username" pattern="[A-Za-z0-9_]{3,20}" placeholder="3–20 harf, rakam veya _"></label>
+<label>Parola<input required name="pass" type="password" minlength="10" maxlength="128" autocomplete="current-password"></label>
+<p>En az 10 karakter, büyük ve küçük harf, rakam ve özel işaret kullan.</p>
+<p id="error" role="alert"></p>
+<button id="submit">Giriş yap</button><button type="button" id="switch">Hesap oluştur</button>
+</form></dialog>
+<script src="app.js"></script></html>
