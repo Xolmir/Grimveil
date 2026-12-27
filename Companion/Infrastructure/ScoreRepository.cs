@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 İsmail Efe Telli (Xolmir)
 using Companion.Application;
 using Companion.Domain;
 using Microsoft.Data.Sqlite;

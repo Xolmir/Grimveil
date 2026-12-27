@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 İsmail Efe Telli (Xolmir)
 using Companion.Domain;
 using Companion.Infrastructure;
 using Companion.Application;
