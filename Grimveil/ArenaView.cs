@@ -308,8 +308,10 @@ public partial class ArenaView : SurfaceView
         }
         else if(!victoryWait)Report();
     }
+    Guid runId;
     void NewRun()
     {
+        runId=Guid.NewGuid();
         if(!journal.Open(selectedRelic))selectedRelic=Relic.None;
         game=new(role:selectedRole,relic:selectedRelic,campaign:!practice){Phase=Phase.Fight,Journal=journal,Sound=audio.Play,Slain=e=>{fallen=e;ashes=ashDuration=e.Elite?1.12f:.58f;}};
         page=0; powerPage=0; finished=false; journal.Track(game); sheet=false; ashes=wind=transition=death=beat=0;
@@ -844,7 +846,17 @@ public partial class ArenaView : SurfaceView
                 }
                 if(PagePowers(pos))return true;
                 if(Math.Abs(pos.Y-534)<30)NewRun();
-                else if(Math.Abs(pos.Y-594)<27){game=new();audio.Stop();Invalidate();}
+                else if(Math.Abs(pos.Y-594)<27)
+                {
+                    if(pos.X<180){game=new();audio.Stop();Invalidate();}
+                    else
+                    {
+                        var result=new Upload(runId,game.Role.ToString(),game.Room,game.Defeated,
+                            Math.Max(1,(int)Math.Ceiling(game.Time)),game.Phase==Phase.Victory,!game.Campaign);
+                        _=Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!.Navigation
+                            .PushModalAsync(new UploadPage(result,english));
+                    }
+                }
                 return true;
             }
             if(sheet)
@@ -909,6 +921,7 @@ public partial class ArenaView : SurfaceView
         return true;
     }
 }
+
 
 
 

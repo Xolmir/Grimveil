@@ -84,7 +84,8 @@ public partial class ArenaView
         Pair(win?"Kalan can":"Ölüm sebebi",win?$"{g.Health} / {g.MaxHealth}":g.Cause,353);
         Powers(false);
         ActionLabel("Yeniden Dene",534);
-        Text("Ana Menü",599,16);
+        Text("Ana Menü",599,15,x:100);
+        Text(english?"Send score":"Skoru gönder",599,15,"#eeb974",260);
     }
     public override void OnWindowFocusChanged(bool hasWindowFocus)
     {
@@ -101,3 +102,4 @@ public partial class ArenaView
         clock.Restart();
     }
 }
+
