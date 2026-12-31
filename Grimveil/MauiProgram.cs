@@ -16,7 +16,7 @@ public class App : Application
 #if WINDOWS
         window.Width=420;
         window.Height=Math.Min(910,DeviceDisplay.MainDisplayInfo.Height/DeviceDisplay.MainDisplayInfo.Density-105);
-        window.Title="Grimveil 1.20";
+        window.Title=$"Grimveil {AppInfo.Current.VersionString}";
         window.Deactivated+=(_,_)=>ArenaView.Current?.OnWindowFocusChanged(false);
         window.Activated+=(_,_)=>ArenaView.Current?.OnWindowFocusChanged(true);
 #endif
