@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2026 İsmail Efe Telli (Xolmir)
 using System.Net;
+using System.Reflection;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -17,8 +18,23 @@ partial class UploadJson:JsonSerializerContext { }
 
 static class ScoresClient
 {
-    const string Key="grimveil.session.v1";
-    static readonly HttpClient Client=new(){BaseAddress=new Uri("http://127.0.0.1:5237/api/"),Timeout=TimeSpan.FromSeconds(5)};
+    static Uri ApiAddress()
+    {
+        var origin = typeof(ScoresClient).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .SingleOrDefault(a => a.Key == "CompanionOrigin")?.Value;
+        if (string.IsNullOrEmpty(origin)) return new("http://127.0.0.1:5237/api/");
+        if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) || uri.Scheme != "https" ||
+            uri.PathAndQuery != "/" || uri.Fragment != "" || uri.UserInfo != "")
+            throw new InvalidOperationException("CompanionOrigin must be an HTTPS origin.");
+        return new(uri, "/api/");
+    }
+
+    static readonly Uri Api = ApiAddress();
+    static readonly string Key = Api.IsLoopback ? "grimveil.session.v1" : "grimveil.session.v1." + Api.Authority;
+    static readonly HttpClient Client = new(new HttpClientHandler { AllowAutoRedirect = false })
+    {
+        BaseAddress = Api, Timeout = TimeSpan.FromSeconds(Api.IsLoopback ? 5 : 90)
+    };
     static Ticket? current;
     static readonly Ticket Local=new("","Yerel",Guid.Empty.ToString(),DateTime.MaxValue);
     public static bool Offline=>current==Local;
@@ -54,7 +70,8 @@ static class ScoresClient
         try
         {
             using var request=Authorized(t,HttpMethod.Get,"stats");
-            using var response=await Client.SendAsync(request);
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            using var response=await Client.SendAsync(request,timeout.Token);
             if(response.StatusCode==HttpStatusCode.Unauthorized)return null;
         }
         catch(Exception ex) when(ex is HttpRequestException or TaskCanceledException){ /* Cached offline session. */ }

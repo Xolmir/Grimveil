@@ -1,0 +1,12 @@
+.local
+.env*
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+*.db*
+*.sqlite*
+*.pem
+*.pfx
+bin
+obj
+node_modules

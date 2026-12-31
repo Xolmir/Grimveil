@@ -11,22 +11,43 @@ using System.Security.Cryptography;
 var builder = WebApplication.CreateBuilder(args);
 if (builder.Configuration["urls"] == null) builder.WebHost.UseUrls("http://127.0.0.1:5237");
 builder.Configuration.AddJsonFile("appsettings.example.json", optional: false).AddJsonFile("appsettings.json", optional: true).AddEnvironmentVariables().AddCommandLine(args);
-var local = Directory.CreateDirectory(Path.Combine(builder.Environment.ContentRootPath, ".local")).FullName;
+var local = Path.Combine(builder.Environment.ContentRootPath, ".local");
 var services = builder.Services;
-services.AddDbContext<Database>(o => o.UseSqlite(builder.Configuration.GetConnectionString("Game")
-    ?? throw new InvalidOperationException("ConnectionStrings__Game gerekli.")));
+var postgres = builder.Configuration.GetConnectionString("Postgres");
+if (!string.IsNullOrWhiteSpace(postgres))
+{
+    services.AddDbContext<PostgresDatabase>(o => o.UseNpgsql(postgres));
+    services.AddScoped<Database>(sp => sp.GetRequiredService<PostgresDatabase>());
+}
+else
+{
+    if (builder.Configuration["RENDER"] == "true" || builder.Configuration.GetValue<bool>("RequirePostgres"))
+        throw new InvalidOperationException("Cloud deployment requires ConnectionStrings__Postgres.");
+    Directory.CreateDirectory(local);
+    services.AddDbContext<Database>(o => o.UseSqlite(builder.Configuration.GetConnectionString("Game")
+        ?? throw new InvalidOperationException("ConnectionStrings__Game gerekli.")));
+}
+services.AddMemoryCache();
 services.AddIdentityCore<IdentityUser>(o => o.Password.RequiredLength = 10)
     .AddRoles<IdentityRole>().AddEntityFrameworkStores<Database>();
 services.AddScoped<IScoreRepository, ScoreRepository>();
 services.AddScoped<Scores>();
-// Keep device sessions valid when the local service restarts.
-var keyPath = Path.Combine(local, "signing.key");
-if (!File.Exists(keyPath))
+byte[] LoadKey()
 {
-    using var output = new FileStream(keyPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-    output.Write(RandomNumberGenerator.GetBytes(32));
+    if (builder.Configuration["Jwt:SigningKey"] is { Length: >= 32 } secret)
+        return System.Text.Encoding.UTF8.GetBytes(secret);
+    if (!string.IsNullOrWhiteSpace(postgres))
+        throw new InvalidOperationException("Set Jwt__SigningKey to a persistent random secret (32+ characters).");
+    // Keep device sessions valid when the local service restarts.
+    var keyPath = Path.Combine(local, "signing.key");
+    if (!File.Exists(keyPath))
+    {
+        using var output = new FileStream(keyPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        output.Write(RandomNumberGenerator.GetBytes(32));
+    }
+    return File.ReadAllBytes(keyPath);
 }
-var key = new SymmetricSecurityKey(File.ReadAllBytes(keyPath));
+var key = new SymmetricSecurityKey(LoadKey());
 services.AddSingleton(key);
 services.AddAuthentication("Bearer").AddJwtBearer(o =>
 {
@@ -66,8 +87,18 @@ await Seed.Initialize(app.Services, app.Configuration, local);
 app.UseExceptionHandler();
 app.UseDefaultFiles();
 app.UseStaticFiles();
-app.UseSwagger();
-app.UseSwaggerUI();
+if (string.IsNullOrWhiteSpace(postgres))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api"))
+        context.Response.Headers.CacheControl = "private, no-store";
+    await next();
+});
+app.MapGet("/health", () => Results.Ok());
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

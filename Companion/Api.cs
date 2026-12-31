@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2026 İsmail Efe Telli (Xolmir)
 using Companion.Application;
+using Microsoft.Extensions.Caching.Memory;
 using Companion.Domain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -61,19 +62,43 @@ public class AuthController(UserManager<IdentityUser> users, SymmetricSecurityKe
 }
 
 [ApiController, Authorize, Route("api")]
-public class RunsController(Scores scores) : ControllerBase
+public class RunsController(Scores scores, IMemoryCache cache) : ControllerBase
 {
     string Player => User.FindFirstValue("sub")!;
-    [AllowAnonymous, HttpGet("leaders")] public Task<RunDto[]> Leaders() => scores.Leaders();
+    const string Ranking = "public-leaders";
+
+    [AllowAnonymous, HttpGet("leaders")]
+    public async Task<RunDto[]> Leaders()
+    {
+        var rows = await cache.GetOrCreateAsync(Ranking, entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1);
+            return scores.Leaders();
+        });
+        if (!Request.Headers.ContainsKey("Authorization") && !Request.Headers.ContainsKey("Cookie"))
+        {
+            Response.Headers.CacheControl = "public, max-age=0, must-revalidate";
+            Response.Headers["Vercel-CDN-Cache-Control"] =
+                "public, s-maxage=900, stale-while-revalidate=3600, stale-if-error=86400";
+        }
+        return rows!;
+    }
     [HttpGet("runs")] public Task<RunDto[]> History() => scores.History(Player);
     [HttpGet("stats")] public Task<Summary> Stats() => scores.Stats(Player);
     [HttpPost("runs")]
     public async Task<IActionResult> Record(Result input)
     {
         if (GameRules.Check(input) is string error) return BadRequest(new { message = error });
-        return await scores.Record(Player, input) ? NoContent() : Conflict(new { message = "Tur zaten kayıtlı." });
+        if (!await scores.Record(Player, input)) return Conflict(new { message = "Tur zaten kayıtlı." });
+        if (!input.Practice) cache.Remove(Ranking);
+        return NoContent();
     }
     [Authorize(Roles = "Admin"), HttpGet("admin/runs")] public Task<RunDto[]> All() => scores.AdminHistory();
     [Authorize(Roles = "Admin"), HttpDelete("admin/runs/{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id) => await scores.Remove(id) ? NoContent() : NotFound();
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        if (!await scores.Remove(id)) return NotFound();
+        cache.Remove(Ranking);
+        return NoContent();
+    }
 }

@@ -14,7 +14,8 @@ public sealed class ScoreRepository(Database db) : IScoreRepository
         if (db.Runs.Local.Any(r => r.Id == run.Id)) return false;
         db.Runs.Add(run);
         try { await db.SaveChangesAsync(); return true; }
-        catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteExtendedErrorCode: 1555 })
+        catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteExtendedErrorCode: 1555 }
+            or Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
         {
             db.Entry(run).State = EntityState.Detached;
             return false;

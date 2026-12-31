@@ -19,7 +19,7 @@ public static class Seed
         var users = sp.GetRequiredService<UserManager<IdentityUser>>();
         foreach (string role in new[] { "Admin", "User" })
             if (!await roles.RoleExistsAsync(role)) Ensure(await roles.CreateAsync(new(role)));
-        if (await users.Users.AnyAsync()) return;
+        if (db.Database.IsNpgsql() || await users.Users.AnyAsync()) return;
         await using var tx = await db.Database.BeginTransactionAsync();
         var credentials = new List<string>();
         foreach (var (name, role, floor, kills, seconds) in new[]{

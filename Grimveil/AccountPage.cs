@@ -77,7 +77,7 @@ sealed class AccountPage:ContentPage
             }
             status.Text=register?(en?"Name taken or invalid details.":"Ad kullanımda veya bilgiler kurallara uymuyor."):(en?"Check your credentials.":"Adını ve parolanı kontrol et.");
         }catch(Exception ex) when(ex is HttpRequestException or TaskCanceledException){
-            status.Text=en?"Start Companion and retry.":"Companion’a ulaşılamadı. Paneli başlatıp tekrar dene.";
+            status.Text=en?"Server unavailable. Retry or play offline.":"Sunucuya ulaşılamadı. Tekrar dene veya çevrimdışı oyna.";
         }catch(Exception){status.Text=en?"Could not save session.":"Oturum güvenli depoya kaydedilemedi.";}
         finally{password.Text="";submit.IsEnabled=offline.IsEnabled=change.IsEnabled=true;}
     }

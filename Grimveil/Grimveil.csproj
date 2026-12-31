@@ -25,6 +25,9 @@
 <AndroidPackageFormats>apk</AndroidPackageFormats><EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
 <RuntimeIdentifiers>android-arm64;android-arm;android-x64</RuntimeIdentifiers>
 </PropertyGroup>
+<ItemGroup Condition="'$(CompanionOrigin)' != ''">
+  <AssemblyMetadata Include="CompanionOrigin" Value="$(CompanionOrigin)" />
+</ItemGroup>
 <ItemGroup><PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 <EmbeddedResource Include="Art/menu.png" LogicalName="gate.png" />
 <MauiIcon Include="Resources/AppIcon/appicon.svg" Color="#161522"/>

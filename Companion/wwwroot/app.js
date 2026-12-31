@@ -2,8 +2,9 @@ const $=q=>document.querySelector(q), form=$('form'), modal=$('dialog');
 let session, register=false, next='leaders', revision=0;
 async function api(path,method='GET',body){
   const headers={'Content-Type':'application/json'};
-  if(session) headers.Authorization='Bearer '+session.token;
-  const r=await fetch('/api/'+path,{headers,method,body:JSON.stringify(body)});
+  const ranking=path==='leaders' && method==='GET';
+  if(session && !ranking) headers.Authorization='Bearer '+session.token;
+  const r=await fetch('/api/'+path,{headers,method,credentials:'omit',body:JSON.stringify(body)});
   if(r.status===204)return;
   const data=await r.json().catch(()=>null);
   if(!r.ok)throw Error(data?.message || (r.status===401?'Giriş bilgilerini veya oturum süreni kontrol et.':'İşlem tamamlanamadı.'));

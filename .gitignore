@@ -31,3 +31,7 @@
 **/*.pem
 !/dotnet-tools.json
 Companion/appsettings.json
+
+!/.github/
+!/render.yaml
+/artifacts/

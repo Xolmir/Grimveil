@@ -2,7 +2,7 @@
 
 # Grimveil · Vadi kayıtları
 
-Grimveil, yirmi katlık bir aksiyon oyunudur. **Companion** tamamlanan seferleri SQLite'ta saklar. Web panelinden oyuncuların en iyi sonuçlarını karşılaştırabilir, kendi seferlerini inceleyebilir ve yönetici hesabıyla hatalı kayıtları silebilirsin. Uygulama yerelde çalışır. Bulut yayını yapılmadı.
+Grimveil, yirmi katlık bir aksiyon oyunudur. **Companion** tamamlanan seferleri varsayılan olarak SQLite’ta saklar. Web panelinden oyuncuların en iyi sonuçlarını karşılaştırabilir, kendi seferlerini inceleyebilir ve yönetici hesabıyla hatalı kayıtları silebilirsin. Yerel demo bulut hesabı gerektirmez. [Neon, Render ve Vercel kurulumu](docs/companion/cloud.md) isteğe bağlıdır.
 
 ## Hızlı başlangıç
 
