@@ -1,10 +1,16 @@
-[Canlı sıralama](https://grimveil-six.vercel.app/) · [Yerel web paneli](http://127.0.0.1:5237/) · [Yerel Swagger](http://127.0.0.1:5237/swagger/) · [64 saniyelik demo GIF](docs/companion/demo.gif)
+[Android APK · v1.21](https://github.com/Xolmir/Grimveil/releases/download/v1.21/Grimveil-Cloud-v1.21-arm64.apk) · [Canlı sıralama](https://grimveil-six.vercel.app/) · [Yerel web paneli](http://127.0.0.1:5237/) · [Yerel Swagger](http://127.0.0.1:5237/swagger/) · [64 saniyelik demo GIF](docs/companion/demo.gif)
 
 # Grimveil · Vadi kayıtları
 
 Grimveil, yirmi katlık bir aksiyon oyunudur. **Companion** tamamlanan seferleri varsayılan olarak SQLite’ta saklar. Web panelinden oyuncuların en iyi sonuçlarını karşılaştırabilir, kendi seferlerini inceleyebilir ve yönetici hesabıyla hatalı kayıtları silebilirsin. Yerel demo bulut hesabı gerektirmez. [Neon, Render ve Vercel kurulumu](docs/companion/cloud.md) isteğe bağlıdır.
 
-## Hızlı başlangıç
+## Telefonda oyna
+
+[Grimveil Cloud APK’sını indir](https://github.com/Xolmir/Grimveil/releases/tag/v1.21) (Android 7.0 ve üzeri, ARM64). Uygulama Grimveil ve GrimveilTest’in yanına kurulur. Aynı bulut hesabıyla giriş yapabilir veya yeni bir hesap oluşturabilirsin. Kablo ve yerel sunucu gerekmez. Yerel kayıtlar diğer kurulumlarda kalır.
+
+[Canlı panelde](https://grimveil-six.vercel.app/) **Seferlerim** bölümünden sonuçlarını kontrol edebilirsin. Herkese açık sıralama 15 dakika önbellekte tutulur. Sunucu uykudaysa ilk giriş biraz sürebilir.
+
+## Yerel geliştirme için hızlı başlangıç
 
 Depo kökünde .NET 10 SDK ile aşağıdaki komutu çalıştır. .NET 11 SDK ve ASP.NET Core 10 çalışma zamanı da kullanılabilir. Yalnız paneli denemek için MAUI, Android SDK veya Python gerekmez.
 
