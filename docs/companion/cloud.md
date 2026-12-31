@@ -2,6 +2,21 @@
 
 Yerel deneme için depo kökünde `dotnet run --project Companion` çalıştırın. Android cihazda `adb reverse tcp:5237 tcp:5237` kullanın. Yerel SQLite verileri otomatik olarak buluta aktarılmaz.
 
+## Mevcut yayını güncelleme
+
+[Panel](https://grimveil-six.vercel.app/) ve [API](https://grimveil-companion.onrender.com/health) ayrı yayımlanır. Render, herkese açık depodaki `feature/companion-cloud` dalını kullanır. Sunucu kodunu bu dala gönderdikten sonra mevcut serviste **Manual Deploy → Deploy latest commit** seçin. Dalı silmeden önce Render ayarlarında kaynak dalı değiştirin.
+
+Paneli yenilemek için depo kökünde Node.js 24 veya üzeriyle aşağıdaki komutları çalıştırın. Yalnızca oluşturulan geçici klasörü Vercel Drop ekranına taşıyın ve **Deploy to an existing project → grimveil** seçin. Bu işlem GitHub erişimi gerektirmez.
+
+```sh
+out=$(mktemp -d)
+cp -R Companion/wwwroot/. "$out/"
+COMPANION_ORIGIN=https://grimveil-companion.onrender.com node -e '
+  const { framework, rewrites } = require("./Companion/vercel.ts").config
+  console.log(JSON.stringify({ framework, rewrites }))
+' > "$out/vercel.json" && echo "$out"
+```
+
 ## API ve veritabanı
 
 1. Neon üzerinde boş bir PostgreSQL veritabanı oluşturun. Npgsql bağlantı dizesi biçimini kullanın. Örnek biçim `Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull`. URI biçimindeki adresi doğrudan yapıştırmayın.

@@ -1,4 +1,4 @@
-[Yerel web paneli](http://127.0.0.1:5237/) · [Yerel Swagger](http://127.0.0.1:5237/swagger/) · [64 saniyelik demo GIF](docs/companion/demo.gif)
+[Canlı sıralama](https://grimveil-six.vercel.app/) · [Yerel web paneli](http://127.0.0.1:5237/) · [Yerel Swagger](http://127.0.0.1:5237/swagger/) · [64 saniyelik demo GIF](docs/companion/demo.gif)
 
 # Grimveil · Vadi kayıtları
 
