@@ -1,8 +1,12 @@
-[Android APK · v1.21](https://github.com/Xolmir/Grimveil/releases/download/v1.21/Grimveil-Cloud-v1.21-arm64.apk) · [Canlı sıralama](https://grimveil-six.vercel.app/) · [Yerel web paneli](http://127.0.0.1:5237/) · [Yerel Swagger](http://127.0.0.1:5237/swagger/) · [64 saniyelik demo GIF](docs/companion/demo.gif)
+[Windows x64 · v1.21](https://github.com/Xolmir/Grimveil/releases/download/v1.21/Grimveil-Cloud-v1.21-win-x64.zip) · [Android APK · v1.21](https://github.com/Xolmir/Grimveil/releases/download/v1.21/Grimveil-Cloud-v1.21-arm64.apk) · [Canlı sıralama](https://grimveil-six.vercel.app/) · [Yerel web paneli](http://127.0.0.1:5237/) · [Yerel Swagger](http://127.0.0.1:5237/swagger/) · [64 saniyelik demo GIF](docs/companion/demo.gif)
 
 # Grimveil · Vadi kayıtları
 
 Grimveil, yirmi katlık bir aksiyon oyunudur. **Companion** tamamlanan seferleri varsayılan olarak SQLite’ta saklar. Web panelinden oyuncuların en iyi sonuçlarını karşılaştırabilir, kendi seferlerini inceleyebilir ve yönetici hesabıyla hatalı kayıtları silebilirsin. Yerel demo bulut hesabı gerektirmez. [Neon, Render ve Vercel kurulumu](docs/companion/cloud.md) isteğe bağlıdır.
+
+## Windows’ta oyna
+
+[Windows x64 ZIP dosyasını indir](https://github.com/Xolmir/Grimveil/releases/download/v1.21/Grimveil-Cloud-v1.21-win-x64.zip). Arşivin tamamını bir klasöre çıkar ve **Grimveil.exe** dosyasını çalıştır. .NET ve Windows App SDK pakete dahildir. Android’de kullandığın bulut hesabıyla giriş yaparak aynı sefer geçmişine erişebilirsin. İlerleme dosyaları cihazda kalır.
 
 ## Telefonda oyna
 
