@@ -1,0 +1,51 @@
+name: Windows release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CompanionOrigin: ${{ vars.COMPANION_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature
+      - run: dotnet workload install maui-windows
+      - name: Publish standalone Windows x64 game
+        run: |
+          if ($env:CompanionOrigin -notmatch '^https://[a-z0-9-]+\.onrender\.com$') { throw 'Missing or invalid CompanionOrigin' }
+          dotnet publish Grimveil/Grimveil.csproj -c Release -f net10.0-windows10.0.19041.0 -p:TargetFrameworks=net10.0-windows10.0.19041.0 -r win-x64 --self-contained true -p:PublishTrimmed=false -p:DebugType=None -o dist
+      - name: Verify files and launch
+        run: |
+          foreach ($file in 'Grimveil.exe','Grimveil.dll','coreclr.dll','Microsoft.UI.Xaml.dll','Art/menu.png') {
+            if (!(Test-Path "dist/$file")) { throw "Missing $file" }
+          }
+          $game = Start-Process -FilePath "$pwd/dist/Grimveil.exe" -WorkingDirectory "$pwd/dist" -PassThru
+          try {
+            if ($game.WaitForExit(15000)) { throw "Game exited early with code $($game.ExitCode)" }
+            $game.Refresh()
+            if ($game.MainWindowHandle -eq 0 -or !$game.Responding) { throw 'No responsive game window' }
+            Write-Host "Window ready $($game.MainWindowTitle)"
+          } finally {
+            if (!$game.HasExited) { $game.Kill() }
+          }
+      - uses: actions/upload-artifact@v4
+        if: success() || failure()
+        with:
+          name: Grimveil-win-x64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
